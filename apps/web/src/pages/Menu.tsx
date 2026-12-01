@@ -23,11 +23,11 @@ export default function MenuPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Menu Management</h1>
-      <div className="bg-white dark:bg-gray-800 p-4 rounded shadow flex gap-2 flex-wrap">
-        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="New category" onKeyDown={(e) => { if (e.key === 'Enter') { createCat.mutate((e.target as any).value); (e.target as any).value = ''; } }} />
-        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Item name" value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-24" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <select className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+      <div className="bg-white dark:bg-slate-800 p-4 rounded shadow flex gap-2 flex-wrap">
+        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="New category" onKeyDown={(e) => { if (e.key === 'Enter') { createCat.mutate((e.target as any).value); (e.target as any).value = ''; } }} />
+        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="Item name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600 w-24" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <select className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">Category</option>
           {(categories || []).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -35,9 +35,9 @@ export default function MenuPage() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(items || []).map((it: any) => (
-          <div key={it.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow">
+          <div key={it.id} className="bg-white dark:bg-slate-800 p-4 rounded shadow">
             <h3 className="font-semibold">{it.name}</h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{it.description}</p>
+            <p className="text-gray-500 dark:text-slate-400 text-sm">{it.description}</p>
             <p className="text-indigo-600 font-bold mt-2">${(it.price / 100).toFixed(2)}</p>
             <span className={`text-xs ${it.isAvailable ? 'text-green-600' : 'text-red-600'}`}>{it.isAvailable ? 'Available' : 'Unavailable'}</span>
           </div>

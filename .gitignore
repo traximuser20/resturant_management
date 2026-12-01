@@ -6,4 +6,4 @@ dist
 apps/api/dist
 apps/web/dist
 apps/api/.env
-EOF
+EOF.claude/

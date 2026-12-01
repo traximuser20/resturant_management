@@ -31,7 +31,7 @@ export default function Layout() {
   const user = useSelector((s: RootState) => s.auth.user);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="flex min-h-screen bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
       <aside className="w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 text-white p-5 space-y-1 shadow-xl">
         <div className="mb-6">
           <h2 className="text-2xl font-bold tracking-tight">🍽️ Resto</h2>
@@ -45,7 +45,7 @@ export default function Layout() {
           </NavLink>
         ))}
         <div className="pt-4 space-y-2">
-          <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full px-3 py-2 rounded-xl text-gray-800 dark:text-gray-100 bg-white/90 dark:bg-gray-700">
+          <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full px-3 py-2 rounded-xl text-gray-800 dark:text-slate-100 bg-white/90 dark:bg-slate-700">
             <option value="es">🇪🇸 Español</option>
             <option value="en">🇬🇧 English</option>
           </select>

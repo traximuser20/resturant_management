@@ -21,7 +21,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400">Overview of your restaurant performance</p>
+        <p className="text-gray-500 dark:text-slate-400 dark:text-slate-400">Overview of your restaurant performance</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {stats.map((s) => (
@@ -30,7 +30,7 @@ export default function Dashboard() {
               {s.icon}
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-400">{s.label}</p>
+              <p className="text-sm text-gray-500 dark:text-slate-400 dark:text-slate-400">{s.label}</p>
               <p className="text-2xl font-bold">{s.value}</p>
             </div>
           </div>
@@ -38,11 +38,11 @@ export default function Dashboard() {
       </div>
       <div className="card">
         <h2 className="font-semibold mb-3">Top Selling Items</h2>
-        <ul className="divide-y dark:divide-gray-700">
+        <ul className="divide-y dark:divide-slate-700">
           {(topItems || []).slice(0, 5).map((t: any) => (
             <li key={t.menuItemId} className="py-2 flex justify-between">
               <span>{t.menuItem?.name}</span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">qty {t._sum?.quantity}</span>
+              <span className="text-sm text-gray-500 dark:text-slate-400">qty {t._sum?.quantity}</span>
             </li>
           ))}
           {(!topItems || topItems.length === 0) && <li className="py-4 text-center text-gray-400">No data yet</li>}

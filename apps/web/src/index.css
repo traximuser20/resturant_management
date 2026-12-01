@@ -14,13 +14,16 @@ body {
 }
 
 .card {
-  @apply bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5;
+  @apply bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition hover:shadow-md;
+}
+.card-elevated {
+  @apply bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-slate-100 dark:border-slate-700 p-6;
 }
 .btn-primary {
   @apply bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-4 py-2 rounded-xl font-medium shadow hover:from-indigo-600 hover:to-indigo-700 transition;
 }
 .input {
-  @apply border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400;
+  @apply border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400;
 }
 
 .dark input, .dark select, .dark textarea {

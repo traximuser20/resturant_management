@@ -15,10 +15,10 @@ export default function BillingPage() {
       <h1 className="text-2xl font-bold">Billing & Invoices</h1>
       <div className="space-y-2">
         {(invoices || []).map((inv: any) => (
-          <div key={inv.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow flex justify-between items-center">
+          <div key={inv.id} className="bg-white dark:bg-slate-800 p-4 rounded shadow flex justify-between items-center">
             <div>
               <p className="font-semibold">{inv.invoiceNumber}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Status: {inv.status}</p>
+              <p className="text-sm text-gray-500 dark:text-slate-400">Status: {inv.status}</p>
             </div>
             <div className="flex items-center gap-3">
               <p className="font-bold">${(inv.total / 100).toFixed(2)}</p>
