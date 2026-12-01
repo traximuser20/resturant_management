@@ -7,15 +7,15 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Reports & Analytics</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Reports & Analytics</h1>
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-white dark:bg-slate-800 p-4 rounded shadow">
           <p className="text-gray-500 dark:text-slate-400">Orders</p>
-          <p className="text-3xl font-bold">{summary?.count ?? 0}</p>
+          <p className="text-3xl font-bold animate-fade-in">{summary?.count ?? 0}</p>
         </div>
         <div className="bg-white dark:bg-slate-800 p-4 rounded shadow">
           <p className="text-gray-500 dark:text-slate-400">Revenue</p>
-          <p className="text-3xl font-bold">${((summary?.totalRevenue ?? 0) / 100).toFixed(2)}</p>
+          <p className="text-3xl font-bold animate-fade-in">${((summary?.totalRevenue ?? 0) / 100).toFixed(2)}</p>
         </div>
       </div>
       <div className="bg-white dark:bg-slate-800 p-4 rounded shadow">

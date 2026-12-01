@@ -22,7 +22,7 @@ export default function TablesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Tables & Floor Plan</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Tables & Floor Plan</h1>
       <div className="flex gap-2">
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="Table #" value={number} onChange={(e) => setNumber(e.target.value)} />
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600 w-20" placeholder="Seats" value={seats} onChange={(e) => setSeats(e.target.value)} />

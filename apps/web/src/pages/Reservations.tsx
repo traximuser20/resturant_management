@@ -14,7 +14,7 @@ export default function ReservationsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Reservations</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Reservations</h1>
       <div className="bg-white dark:bg-slate-800 p-4 rounded shadow grid grid-cols-2 md:grid-cols-5 gap-2">
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="Name" value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" type="number" placeholder="Party" value={form.partySize} onChange={(e) => setForm({ ...form, partySize: e.target.value })} />

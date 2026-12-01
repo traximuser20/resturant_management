@@ -34,7 +34,7 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-6xl mb-2">🍽️</div>
-          <h1 className="text-3xl font-bold text-indigo-700 dark:text-indigo-400">Resto Manager</h1>
+          <h1 className="text-3xl font-bold animate-fade-in text-indigo-700 dark:text-indigo-400">Resto Manager</h1>
           <p className="text-gray-500 dark:text-slate-400 dark:text-slate-400 mt-1">Sign in to your restaurant</p>
         </div>
         <form onSubmit={submit} className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-xl space-y-4 border border-indigo-100 dark:border-slate-700">

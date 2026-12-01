@@ -23,7 +23,7 @@ export default function KDSPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Kitchen Display System</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Kitchen Display System</h1>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(tickets || []).map((t: any) => (
           <div key={t.id} className="bg-white dark:bg-slate-800 p-4 rounded shadow border-l-4 border-indigo-500">

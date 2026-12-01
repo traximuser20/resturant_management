@@ -33,9 +33,12 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
       <aside className="w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 text-white p-5 space-y-1 shadow-xl">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">🍽️ Resto</h2>
-          <p className="text-xs text-indigo-200 mt-1">Management System</p>
+        <div className="mb-6 flex items-center gap-3">
+          <img src="/logo.svg" alt="logo" className="w-10 h-10" />
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">Resto</h2>
+            <p className="text-xs text-indigo-200 mt-0.5">Management</p>
+          </div>
         </div>
         {user && <p className="text-xs text-indigo-200 mb-4">Hi, {user.firstName}</p>}
         {nav.map((n) => (
@@ -57,7 +60,7 @@ export default function Layout() {
           </button>
         </div>
       </aside>
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-8 overflow-auto animate-fade-in">
         <Outlet />
       </main>
     </div>

@@ -31,7 +31,7 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Orders</h1>
       <div className="bg-white dark:bg-slate-800 p-4 rounded shadow flex gap-2 flex-wrap items-center">
         <select className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" value={type} onChange={(e) => setType(e.target.value)}>
           <option>DINE_IN</option><option>TAKEAWAY</option><option>DELIVERY</option>

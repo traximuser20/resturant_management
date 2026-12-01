@@ -7,7 +7,7 @@ export default function StaffPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Staff Management</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Staff Management</h1>
       <div>
         <h2 className="font-semibold mb-2">Shifts</h2>
         <div className="bg-white dark:bg-slate-800 rounded shadow divide-y">

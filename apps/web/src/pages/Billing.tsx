@@ -12,7 +12,7 @@ export default function BillingPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Billing & Invoices</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Billing & Invoices</h1>
       <div className="space-y-2">
         {(invoices || []).map((inv: any) => (
           <div key={inv.id} className="bg-white dark:bg-slate-800 p-4 rounded shadow flex justify-between items-center">

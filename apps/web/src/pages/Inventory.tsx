@@ -21,7 +21,7 @@ export default function InventoryPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Inventory & Stock</h1>
+      <h1 className="text-2xl font-bold animate-fade-in">Inventory & Stock</h1>
       <div className="flex gap-2">
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
         <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600 w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
