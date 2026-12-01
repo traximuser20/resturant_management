@@ -33,17 +33,24 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <aside className="relative w-72 shrink-0 bg-slate-900/70 dark:bg-slate-950/70 backdrop-blur-2xl text-white shadow-2xl overflow-hidden border-r border-white/10">
-        {/* decorative aurora blobs */}
-        <div className="absolute -top-20 -left-20 w-60 h-60 bg-indigo-500/40 rounded-full blur-3xl pointer-events-none animate-float" />
-        <div className="absolute bottom-0 -right-20 w-60 h-60 bg-fuchsia-500/30 rounded-full blur-3xl pointer-events-none animate-float-delayed" />
-        <div className="absolute top-1/2 left-1/2 w-40 h-40 bg-sky-500/20 rounded-full blur-3xl pointer-events-none animate-glow-breathe" />
+      <aside className="relative w-72 shrink-0 bg-slate-900/70 dark:bg-slate-950/70 backdrop-blur-xl text-white shadow-2xl overflow-hidden border-r border-white/10">
+        {/* decorative aurora blobs — filter lives on the static inner layer so the
+            animated wrapper only composites transform/opacity (GPU-friendly) */}
+        <div className="absolute -top-20 -left-20 w-60 h-60 pointer-events-none animate-float">
+          <div className="absolute inset-0 rounded-full bg-indigo-500/40 blur-3xl" />
+        </div>
+        <div className="absolute bottom-0 -right-20 w-60 h-60 pointer-events-none animate-float-delayed">
+          <div className="absolute inset-0 rounded-full bg-fuchsia-500/30 blur-3xl" />
+        </div>
+        <div className="absolute top-1/2 left-1/2 w-40 h-40 pointer-events-none animate-glow-breathe">
+          <div className="absolute inset-0 rounded-full bg-sky-500/20 blur-3xl" />
+        </div>
 
         <div className="relative p-6 space-y-6">
           {/* logo */}
           <div className="flex items-center gap-3">
             <div className="relative animate-float">
-              <div className="absolute inset-0 bg-indigo-400 blur-xl opacity-60 rounded-2xl animate-glow-breathe" />
+              <div className="absolute inset-0 bg-indigo-400 rounded-2xl opacity-60 blur-xl" />
               <img src="/logo.svg" alt="logo" className="relative w-12 h-12 drop-shadow-lg" />
             </div>
             <div>

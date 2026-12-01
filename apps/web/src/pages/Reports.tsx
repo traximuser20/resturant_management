@@ -27,7 +27,7 @@ export default function ReportsPage() {
           { label: 'Avg Order', value: `$${(((summary?.totalRevenue ?? 0) / (summary?.count || 1)) / 100).toFixed(2)}`, icon: '📊', color: 'from-amber-500 to-amber-700', bg: 'bg-amber-50 dark:bg-amber-900/30' },
           { label: 'Paid', value: summary?.byStatus?.PAID ?? 0, icon: '✅', color: 'from-sky-500 to-sky-700', bg: 'bg-sky-50 dark:bg-sky-900/30' },
         ].map((s) => (
-          <div key={s.label} className={`card ${s.bg} hover:scale-[1.02] transition-transform`}>
+          <div key={s.label} className={`card card-solid ${s.bg} hover:scale-[1.02] transition-transform`}>
             <div className="flex items-center gap-4">
               <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-xl shadow-lg text-white`}>{s.icon}</div>
               <div>

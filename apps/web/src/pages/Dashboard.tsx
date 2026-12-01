@@ -33,7 +33,7 @@ export default function Dashboard() {
       ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 stagger">
         {stats.map((s) => (
-          <div key={s.label} className={`card ${s.bg} hover:scale-[1.02] transition-transform cursor-default`}>
+          <div key={s.label} className={`card card-solid ${s.bg} hover:scale-[1.02] transition-transform cursor-default`}>
             <div className="flex items-center gap-4">
               <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-2xl shadow-lg text-white`}>
                 {s.icon}

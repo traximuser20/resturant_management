@@ -24,7 +24,7 @@
   --glass-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
   --glass-shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.18);
-  --glass-blur: saturate(180%) blur(12px);
+  --glass-blur: saturate(180%) blur(8px);
   --glass-input: rgba(255, 255, 255, 0.9);
 
   /* Ambient aurora blobs */
@@ -128,6 +128,15 @@ body::before {
     translate: 0 -3px;
     border-color: var(--glass-border-hover);
     box-shadow: var(--glass-shadow-lg), var(--glass-hairline);
+  }
+
+  /* Opaque tinted backgrounds don't need backdrop blur — skip it in light mode
+     (compositor-friendly); dark mode keeps the glass treatment. */
+  .card-solid {
+    backdrop-filter: none;
+  }
+  .dark .card-solid {
+    backdrop-filter: var(--glass-blur);
   }
 
   .card-elevated {

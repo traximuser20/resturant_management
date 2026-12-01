@@ -43,7 +43,7 @@ export default function TopBar() {
     : [];
 
   return (
-    <header className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 px-8 py-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-2xl border-b border-white/50 dark:border-slate-800/60 shadow-[0_8px_32px_-16px_rgba(15,23,42,0.18)] animate-fade-in">
+    <header className="sticky top-0 z-40 -mx-8 -mt-8 mb-12 px-8 py-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b border-white/50 dark:border-slate-800/60 shadow-[0_8px_32px_-16px_rgba(15,23,42,0.18)] animate-fade-in">
       <div className="flex items-center gap-4">
         {/* breadcrumb */}
         <div className="min-w-0">
