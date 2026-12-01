@@ -33,7 +33,7 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-amber-50 to-indigo-200 dark:from-gray-900 dark:to-gray-800">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-6xl mb-2">🍽️</div>
+          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-2" />
           <h1 className="text-3xl font-bold animate-fade-in text-indigo-700 dark:text-indigo-400">Resto Manager</h1>
           <p className="text-gray-500 dark:text-slate-400 dark:text-slate-400 mt-1">Sign in to your restaurant</p>
         </div>
