@@ -14,4 +14,6 @@ Need a production-ready restaurant management system.
 
 ## Consequences
 - All list endpoints paginated; all mutations validated via DTOs.
-EOF
+- *Deviation (2026-12-01):* state management is Redux Toolkit, not Zustand — see ADR-0002.
+- *Deviation:* tooling is oxlint + Vitest, not ESLint + Jest (spec assumed the latter).
+- *Deviation:* frontend is React 19 + Vite 8 (spec-era choice was React 18).

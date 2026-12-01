@@ -18,22 +18,27 @@ frontend, real-time orders/KDS over WebSocket, PostgreSQL, Docker/CI/CD.
 Backend (`apps/api`):
 - NestJS (TypeScript), REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
 - JWT auth (access + refresh), RBAC guards, Swagger/OpenAPI
-- Redis (cache/sessions/queues), BullMQ (async jobs)
-- pino structured logging, Prometheus metrics, health checks
+- Redis (ioredis installed; **unused by app code** — no cache/queues yet), BullMQ (**not installed**)
+- pino structured logging, health checks (**no Prometheus metrics**)
 
 Frontend (`apps/web`):
-- React 18 + TypeScript, Vite, TailwindCSS, shadcn/ui
-- React Router, TanStack Query, Zustand, React Hook Form + Zod, Recharts
-- Socket.IO client, dark/light theme, i18n (EN + one more)
+- React 19 + TypeScript, Vite, TailwindCSS (plain components — no shadcn/ui installed)
+- React Router, TanStack Query (server state), **Redux Toolkit in `src/store/`** (UI state:
+  auth/theme/lang slices — this is the live state layer; the old `src/stores/` Zustand dir is
+  dead code, see ADR-0002), React Hook Form + Zod, Recharts
+- Socket.IO client, dark/light theme, i18n (EN + ES, hand-rolled, default EN in code)
 
 Infra:
-- Docker + docker-compose (dev/prod), multi-stage Dockerfiles
-- GitHub Actions (lint, test, build, push image, deploy)
-- Nginx reverse proxy
+- Docker + docker-compose (dev only: postgres 16, redis, api, web, nginx), multi-stage Dockerfiles
+- GitHub Actions: `ci.yml` builds + lints (lint is `|| true`, **no test step**); `cd.yml` is a placeholder
+- Nginx reverse proxy (`nginx.conf`)
+- Redis is provisioned in compose but **unused by app code** (no BullMQ/queues yet)
 
-Quality:
-- ESLint, Prettier, Jest (unit/integration), Supertest, Playwright E2E
-- Husky + lint-staged, conventional commits
+Quality (ACTUAL tooling — verified, differs from the original spec):
+- **oxlint** per app (`npm run lint --prefix apps/api|web`); root `npm run lint` has NO config and fails
+- **Vitest** for API tests (`*.spec.ts` beside code, `test/` for e2e) — NOT Jest, no Supertest yet
+- Prettier (`npm run format`), conventional commits (config exists; **no Husky hooks installed**)
+- **No Playwright / no E2E suite yet**; root `npm run test:e2e` points to a non-existent web script
 
 ## Core Modules (implement all)
 
@@ -50,7 +55,7 @@ Quality:
 11. Customer CRM — customer profiles, order history, loyalty points, feedback/reviews
 12. Notifications — email/SMS/push for order status, reservations, low stock
 
-## Non-Functional Requirements
+## Non-Functional Requirements (spec — see Current Status for what's actually built)
 
 - Responsive, accessible (WCAG 2.1 AA), dark/light theme, i18n (EN + one more, default ES)
 - Multi-tenant ready (`restaurantId` scoping on every query)
@@ -70,37 +75,51 @@ Quality:
 - Errors: NestJS standard HTTP exceptions; never leak stack traces.
 - Logging: pino with request id; no `console.log` in production code.
 - Commits: conventional commits (`feat:`, `fix:`, `chore:`, ...).
-- Tests: Jest unit + integration (Supertest); Playwright E2E for critical flows.
+- Tests: Vitest unit + e2e (`apps/api`); Playwright E2E planned but **not installed**.
 - Every new endpoint needs Swagger decorators and at least one test.
 
-## Commands (run from repo root once scaffolded)
+## Commands (run from repo root)
 
 ```bash
-# install
+# install (npm workspaces — one install at the root)
 npm install
 
 # dev
-npm run dev            # runs api + web
+npm run dev            # api (watch) + web (vite) via concurrently
 npm run dev:api
 npm run dev:web
 
 # build
 npm run build
 
-# test
-npm run test           # unit
-npm run test:e2e       # playwright
-npm run lint
-npm run format
+# test (ACTUAL — verified working forms)
+npm run test --prefix apps/api          # vitest unit tests
+npm run test:e2e --prefix apps/api      # vitest e2e (test/)
+npm run test:e2e                        # ❌ broken: references missing apps/web script
 
-# db
-npx prisma migrate dev
-npx prisma db seed
+# lint (ACTUAL)
+npm run lint --prefix apps/api          # oxlint (3 known errors: no-floating-promises)
+npm run lint --prefix apps/web          # oxlint (clean, 3 warnings)
+npm run lint                            # ❌ broken: no root ESLint config
+npm run format                          # prettier
+
+# db (run inside apps/api)
+cd apps/api && npx prisma migrate dev && npx prisma db seed
 
 # docker
-docker compose up -d
-docker compose -f docker-compose.prod.yml up -d
+docker compose up -d                     # dev only; docker-compose.prod.yml does not exist
 ```
+
+## Current Status (verified 2026-12-01 — trust this over `plan.md`'s `[x]` marks)
+
+- ✅ All 12 modules exist end-to-end (Prisma model → service → controller → DTO → screen), builds pass.
+- ✅ Auth (JWT + refresh rotation + `RolesGuard` RBAC), `restaurantId` tenancy, money-in-cents, realtime orders via Socket.IO.
+- ❌ Lint: 3 `no-floating-promises` errors (`orders.gateway.ts` ×2, `main.ts`); root `lint`/`test:e2e` scripts broken.
+- ⚠️ Tests: 1 vitest scaffold test only; CI runs no tests; CD is a placeholder.
+- ❌ Not built: Stripe, PDF receipts, CSV export, QR ordering, S3 uploads, Redis/BullMQ usage,
+  email/SMS delivery (notifications are DB rows only), audit-log writes beyond login.
+- ⚠️ Web bundle: 901 kB single chunk (needs route-level code splitting).
+- ⚠️ Reports aggregate over unbounded `findMany`; only the orders list is paginated.
 
 ## Project Structure (target)
 
@@ -123,10 +142,10 @@ restaurant-management/
 │       │   ├── components/
 │       │   ├── features/    # per module
 │       │   ├── pages/
-│       │   ├── stores/      # zustand
+│       │   ├── store/       # Redux Toolkit (live; old src/stores/ Zustand is dead — ADR-0002)
 │       │   ├── lib/         # api client, socket
 │       │   └── main.tsx
-│       └── e2e/             # playwright
+│       └── e2e/             # playwright (planned, not yet created)
 ├── packages/
 │   └── shared/              # types, DTOs, zod schemas
 ├── docker-compose.yml

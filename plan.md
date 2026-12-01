@@ -4,7 +4,13 @@ Execution plan for building the system described in `restaurant-management-promp
 Work top-to-bottom. Check off tasks as completed. Each task is a vertical slice
 (schema + service + controller + DTO + test, plus frontend where user-facing).
 
-Legend: `[x]` todo, `[x]` done, `[~]` in progress, `[-]` skipped (with ADR).
+Legend: `[ ]` todo, `[x]` done, `[~]` in progress, `[-]` skipped (with ADR).
+
+> ⚠️ **Status caveat (verified 2026-12-01):** the checkmarks below record that a file or step
+> was *created*, not that it works as originally specified. Known overstatements: ESLint/Husky
+> were replaced by oxlint with no hooks installed; CI has no test step and `|| true` lint; CD is
+> a placeholder; tests are a single vitest scaffold; Stripe/PDF/CSV/QR/S3/Redis-queue features
+> were never built. **See the "Current Status" section in `AGENTS.md` for the verified truth.**
 
 ---
 
