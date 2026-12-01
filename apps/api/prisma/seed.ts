@@ -146,6 +146,28 @@ async function main() {
   await prisma.review.create({ data: { restaurantId: rid, customerId: 'cust-1', rating: 5, comment: 'Amazing burger!' } }).catch(() => {});
   await prisma.review.create({ data: { restaurantId: rid, customerId: 'cust-2', rating: 4, comment: 'Great service.' } }).catch(() => {});
 
+  // KDS tickets for existing orders
+  const allOrders = await prisma.order.findMany({ where: { restaurantId: rid }, include: { items: { include: { menuItem: true } } } });
+  const stations = await prisma.kitchenStation.findMany({ where: { restaurantId: rid } });
+  const stationMap = Object.fromEntries(stations.map((s) => [s.code, s.id]));
+  for (const o of allOrders) {
+    const byStation: Record<string, any[]> = {};
+    for (const it of o.items) {
+      const code = it.menuItem?.station || 'grill';
+      byStation[code] = byStation[code] || [];
+      byStation[code].push(it);
+    }
+    for (const [code, its] of Object.entries(byStation)) {
+      if (!stationMap[code]) continue;
+      const existing = await prisma.ticket.findFirst({ where: { orderId: o.id, stationId: stationMap[code] } });
+      if (existing) continue;
+      const t = await prisma.ticket.create({ data: { restaurantId: rid, orderId: o.id, stationId: stationMap[code], status: o.status === 'PAID' || o.status === 'SERVED' ? 'DONE' : o.status === 'PREPARING' ? 'IN_PROGRESS' : 'NEW' } });
+      for (const it of its) {
+        await prisma.ticketItem.create({ data: { ticketId: t.id, orderItemId: it.id, quantity: it.quantity } });
+      }
+    }
+  }
+
   // notifications
   await prisma.notification.create({ data: { restaurantId: rid, type: 'INFO', title: 'Welcome', body: 'Demo restaurant seeded successfully.' } });
 

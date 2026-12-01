@@ -47,6 +47,23 @@ export class OrdersService {
         }
       }
     }
+    // create KDS tickets grouped by station
+    const orderWithItems = await this.prisma.order.findUnique({ where: { id: order.id }, include: { items: { include: { menuItem: true } } } });
+    const byStation: Record<string, any[]> = {};
+    for (const it of orderWithItems?.items || []) {
+      const code = it.menuItem?.station || 'grill';
+      byStation[code] = byStation[code] || [];
+      byStation[code].push(it);
+    }
+    for (const [code, its] of Object.entries(byStation)) {
+      const station = await this.prisma.kitchenStation.findUnique({ where: { restaurantId_code: { restaurantId, code } } });
+      if (station) {
+        const ticket = await this.prisma.ticket.create({ data: { restaurantId, orderId: order.id, stationId: station.id, status: 'NEW' } });
+        for (const it of its) {
+          await this.prisma.ticketItem.create({ data: { ticketId: ticket.id, orderItemId: it.id, quantity: it.quantity } });
+        }
+      }
+    }
     const result = await this.findOne(restaurantId, order.id);
     this.gateway.emitOrderCreated(restaurantId, result);
     return result;
