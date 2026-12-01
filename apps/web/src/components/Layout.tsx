@@ -33,20 +33,21 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <aside className="relative w-72 shrink-0 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white shadow-2xl overflow-hidden">
-        {/* decorative blobs */}
-        <div className="absolute -top-20 -left-20 w-60 h-60 bg-indigo-500/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 -right-20 w-60 h-60 bg-fuchsia-500/20 rounded-full blur-3xl pointer-events-none" />
+      <aside className="relative w-72 shrink-0 bg-slate-900/70 dark:bg-slate-950/70 backdrop-blur-2xl text-white shadow-2xl overflow-hidden border-r border-white/10">
+        {/* decorative aurora blobs */}
+        <div className="absolute -top-20 -left-20 w-60 h-60 bg-indigo-500/40 rounded-full blur-3xl pointer-events-none animate-float" />
+        <div className="absolute bottom-0 -right-20 w-60 h-60 bg-fuchsia-500/30 rounded-full blur-3xl pointer-events-none animate-float-delayed" />
+        <div className="absolute top-1/2 left-1/2 w-40 h-40 bg-sky-500/20 rounded-full blur-3xl pointer-events-none animate-glow-breathe" />
 
         <div className="relative p-6 space-y-6">
           {/* logo */}
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="absolute inset-0 bg-indigo-400 blur-xl opacity-60 rounded-2xl" />
+            <div className="relative animate-float">
+              <div className="absolute inset-0 bg-indigo-400 blur-xl opacity-60 rounded-2xl animate-glow-breathe" />
               <img src="/logo.svg" alt="logo" className="relative w-12 h-12 drop-shadow-lg" />
             </div>
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-transparent">Resto</h2>
+              <h2 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-fuchsia-200 bg-clip-text text-transparent">Resto</h2>
               <p className="text-[11px] text-indigo-300/80 tracking-widest uppercase">Management</p>
             </div>
           </div>
@@ -74,8 +75,8 @@ export default function Layout() {
                 className={({ isActive }) =>
                   `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 animate-slide-in
                    ${isActive
-                     ? 'bg-white/15 shadow-lg shadow-indigo-500/20 text-white'
-                     : 'text-indigo-100/80 hover:bg-white/10 hover:text-white hover:translate-x-1'}`
+                     ? 'bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/20 shadow-lg shadow-indigo-500/25 text-white border border-white/15'
+                     : 'text-indigo-100/80 hover:bg-white/10 hover:text-white hover:translate-x-1 border border-transparent'}`
                 }
               >
                 {({ isActive }) => (
@@ -111,7 +112,7 @@ export default function Layout() {
           </div>
         </div>
       </aside>
-      <main className="flex-1 p-8 overflow-auto animate-fade-in">
+      <main className="flex-1 p-8 overflow-auto animate-fade-in [scrollbar-gutter:stable]">
         <TopBar />
         <Outlet />
       </main>

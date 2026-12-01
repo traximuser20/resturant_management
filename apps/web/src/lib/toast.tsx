@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 min-w-[260px] max-w-sm px-4 py-3 rounded-2xl bg-white/90 dark:bg-slate-800/90 backdrop-blur border ${RINGS[t.kind]} shadow-xl animate-slide-in`}
+            className={`pointer-events-auto flex items-start gap-3 min-w-[260px] max-w-sm px-4 py-3 rounded-2xl bg-white/85 dark:bg-slate-800/85 backdrop-blur-xl border ${RINGS[t.kind]} shadow-xl animate-pop`}
             role="status"
           >
             <span className="text-lg leading-none">{ICONS[t.kind]}</span>

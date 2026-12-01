@@ -1,5 +1,5 @@
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse-soft rounded-xl bg-slate-200 dark:bg-slate-700 ${className}`} />;
+  return <div className={`shimmer animate-pulse-soft rounded-xl bg-slate-200 dark:bg-slate-700 ${className}`} />;
 }
 
 export function CardSkeleton() {

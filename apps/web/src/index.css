@@ -2,9 +2,47 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================
+   Design tokens — glassmorphism + gradient system
+   ============================================================ */
 :root {
   --color-primary: #4f46e5;
   --color-primary-dark: #4338ca;
+
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-border-subtle: rgba(15, 23, 42, 0.12);
+  --glass-border-hover: rgba(99, 102, 241, 0.45);
+  --glass-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
+  --glass-shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.18);
+  --glass-blur: saturate(180%) blur(20px);
+  --glass-input: rgba(255, 255, 255, 0.9);
+
+  /* Ambient aurora blobs */
+  --aurora-a: rgba(99, 102, 241, 0.1);
+  --aurora-b: rgba(56, 189, 248, 0.09);
+  --aurora-c: rgba(168, 85, 247, 0.08);
+  --aurora-d: rgba(244, 114, 182, 0.07);
+}
+
+.dark {
+  --glass-bg: rgba(15, 23, 42, 0.55);
+  --glass-bg-strong: rgba(15, 23, 42, 0.8);
+  --glass-border: rgba(148, 163, 184, 0.22);
+  --glass-border-subtle: rgba(148, 163, 184, 0.14);
+  --glass-border-hover: rgba(129, 140, 248, 0.5);
+  --glass-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --glass-input: rgba(30, 41, 59, 0.7);
+
+  --aurora-a: rgba(99, 102, 241, 0.22);
+  --aurora-b: rgba(56, 189, 248, 0.14);
+  --aurora-c: rgba(168, 85, 247, 0.18);
+  --aurora-d: rgba(244, 114, 182, 0.1);
 }
 
 html, body, #root { height: 100%; }
@@ -14,6 +52,7 @@ body {
   /* Explicit base color: without this, elements with no text-* class inherit
      the UA default (black) and become invisible on dark backgrounds. */
   @apply text-slate-800 dark:text-slate-100;
+  background-color: #f8fafc;
 }
 html.dark {
   color-scheme: dark;
@@ -22,25 +61,191 @@ html.dark body {
   background-color: #0f172a; /* slate-900 — keeps scrollbars/theme consistent */
 }
 
-.card {
-  @apply bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition hover:shadow-md;
-}
-.card-elevated {
-  @apply bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-slate-100 dark:border-slate-700 p-6;
-}
-.btn-primary {
-  @apply bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-4 py-2 rounded-xl font-medium shadow hover:from-indigo-600 hover:to-indigo-700 transition;
-}
-.input {
-  @apply border border-gray-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400;
-}
-
-.dark input, .dark select, .dark textarea {
-  color-scheme: dark;
+/* Ambient aurora — slow animated gradient wash behind all content */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 42% at 12% 18%, var(--aurora-a), transparent 68%),
+    radial-gradient(45% 45% at 88% 12%, var(--aurora-b), transparent 68%),
+    radial-gradient(50% 50% at 78% 88%, var(--aurora-c), transparent 70%),
+    radial-gradient(38% 38% at 15% 85%, var(--aurora-d), transparent 68%);
+  animation: aurora-drift 26s ease-in-out infinite alternate;
 }
 
-/* Recharts — the default tooltip hardcodes #fff bg / #000 text inline.
-   !important is required to beat the inline styles. */
+/* ============================================================
+   Glass components
+   ============================================================ */
+@layer components {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-hairline);
+  }
+  .glass {
+    background-color: var(--glass-bg);
+    border-radius: 1rem;
+  }
+  .glass-strong {
+    background-color: var(--glass-bg-strong);
+    border-radius: 1.25rem;
+    box-shadow: var(--glass-shadow-lg), var(--glass-hairline);
+  }
+
+  .card {
+    position: relative;
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: 1rem;
+    box-shadow: var(--glass-shadow), var(--glass-hairline);
+    padding: 1.25rem;
+    transition:
+      translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease,
+      background-color 0.35s ease;
+  }
+  .card:hover {
+    translate: 0 -3px;
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow-lg), var(--glass-hairline);
+  }
+
+  .card-elevated {
+    position: relative;
+    background-color: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--glass-shadow-lg), var(--glass-hairline);
+    padding: 1.5rem;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card-elevated:hover {
+    border-color: var(--glass-border-hover);
+  }
+
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-image: linear-gradient(135deg, #6366f1 0%, #7c3aed 52%, #a855f7 100%);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 500;
+    box-shadow: 0 6px 20px -6px rgba(99, 102, 241, 0.55);
+    transition:
+      translate 0.25s ease,
+      box-shadow 0.25s ease,
+      filter 0.25s ease,
+      scale 0.15s ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.07) saturate(1.06);
+    translate: 0 -1px;
+    box-shadow: 0 12px 28px -8px rgba(124, 58, 237, 0.6);
+  }
+  .btn-primary:active {
+    translate: 0 0;
+    scale: 0.98;
+  }
+  .btn-primary:disabled {
+    filter: grayscale(0.35);
+    opacity: 0.55;
+    translate: 0 0;
+    box-shadow: none;
+  }
+  /* shine sweep on hover */
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    transform: translateX(-130%);
+    transition: transform 0.7s ease;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(130%);
+  }
+
+  .btn-secondary {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: translate 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .btn-secondary:hover {
+    translate: 0 -1px;
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow), var(--glass-hairline);
+  }
+
+  .input {
+    background-color: var(--glass-input);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .input::placeholder {
+    color: #94a3b8;
+  }
+  .input:focus {
+    outline: none;
+    border-color: rgba(99, 102, 241, 0.55);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16), 0 6px 18px -8px rgba(99, 102, 241, 0.4);
+    background-color: var(--glass-bg-strong);
+  }
+
+  .gradient-text {
+    background-image: linear-gradient(135deg, #6366f1 0%, #a855f7 45%, #38bdf8 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-pan 6s ease-in-out infinite;
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.55), rgba(168, 85, 247, 0.35), rgba(56, 189, 248, 0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* ============================================================
+   Charts — dark theme overrides
+   (the default tooltip hardcodes #fff bg / #000 text inline.
+   !important is required to beat the inline styles.)
+   ============================================================ */
 .dark .recharts-default-tooltip {
   background-color: rgba(15, 23, 42, 0.95) !important;
   border: 1px solid rgb(51 65 85) !important;
@@ -69,6 +274,9 @@ html.dark body {
   stroke: rgba(148, 163, 184, 0.25) !important;
 }
 
+/* ============================================================
+   Animations
+   ============================================================ */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -77,18 +285,134 @@ html.dark body {
   from { opacity: 0; transform: translateX(-12px); }
   to { opacity: 1; transform: translateX(0); }
 }
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.9); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.6; }
 }
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2.5%, -2%, 0) scale(1.05); }
+  100% { transform: translate3d(-2.5%, 2%, 0) scale(1.02); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes glowBreathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
 .animate-fade-in { animation: fadeIn 0.4s ease-out both; }
 .animate-slide-in { animation: slideIn 0.3s ease-out both; }
 .animate-pulse-soft { animation: pulse-soft 1.5s ease-in-out infinite; }
+.animate-slide-up { animation: slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pop { animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-float-delayed { animation: float 7.5s ease-in-out 1.4s infinite; }
+.animate-glow-breathe { animation: glowBreathe 3.5s ease-in-out infinite; }
 
-.stagger > * { animation: fadeIn 0.4s ease-out both; }
+/* Shimmering skeleton sweep */
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+.dark .shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(148, 163, 184, 0.18) 50%,
+    transparent 80%
+  );
+}
+
+/* Staggered entrance for grids/lists */
+.stagger > * { animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.05s; }
 .stagger > *:nth-child(2) { animation-delay: 0.1s; }
 .stagger > *:nth-child(3) { animation-delay: 0.15s; }
 .stagger > *:nth-child(4) { animation-delay: 0.2s; }
 .stagger > *:nth-child(5) { animation-delay: 0.25s; }
 .stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.stagger > *:nth-child(7) { animation-delay: 0.35s; }
+.stagger > *:nth-child(8) { animation-delay: 0.4s; }
+.stagger > *:nth-child(9) { animation-delay: 0.45s; }
+.stagger > *:nth-child(10) { animation-delay: 0.5s; }
+.stagger > *:nth-child(11) { animation-delay: 0.55s; }
+.stagger > *:nth-child(12) { animation-delay: 0.6s; }
+
+/* Slowly panning gradient headings (composes with the fade-in on page titles) */
+.bg-clip-text.text-transparent {
+  background-size: 200% auto;
+  animation: gradient-pan 8s ease-in-out infinite;
+}
+.animate-fade-in.bg-clip-text.text-transparent {
+  animation: fadeIn 0.4s ease-out both, gradient-pan 8s ease-in-out 0.4s infinite;
+}
+
+/* ============================================================
+   Global polish — selection, scrollbars, focus
+   ============================================================ */
+::selection {
+  background: rgba(99, 102, 241, 0.28);
+  color: inherit;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c7d2fe, #a5b4fc);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #a5b4fc, #818cf8);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #334155, #475569);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #475569, #6366f1);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid rgba(129, 140, 248, 0.8);
+  outline-offset: 2px;
+}
+
+.dark input, .dark select, .dark textarea {
+  color-scheme: dark;
+}

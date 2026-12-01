@@ -43,7 +43,7 @@ export default function TopBar() {
     : [];
 
   return (
-    <header className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 px-8 py-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 animate-fade-in">
+    <header className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 px-8 py-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-2xl border-b border-white/50 dark:border-slate-800/60 shadow-[0_8px_32px_-16px_rgba(15,23,42,0.18)] animate-fade-in">
       <div className="flex items-center gap-4">
         {/* breadcrumb */}
         <div className="min-w-0">
@@ -52,7 +52,9 @@ export default function TopBar() {
             <span>/</span>
             <span className="text-indigo-500 dark:text-indigo-400">{title}</span>
           </div>
-          <h1 className="text-lg font-bold truncate text-slate-800 dark:text-slate-100">{title}</h1>
+          <h1 className="text-lg font-bold truncate text-slate-800 dark:text-slate-100">
+            <span className="bg-gradient-to-r from-slate-800 via-indigo-700 to-indigo-500 dark:from-slate-100 dark:via-indigo-300 dark:to-fuchsia-300 bg-clip-text text-transparent">{title}</span>
+          </h1>
         </div>
 
         <div className="flex-1" />
@@ -81,7 +83,7 @@ export default function TopBar() {
         {/* notifications */}
         <div className="relative" ref={bellRef}>
           <button onClick={() => setBellOpen((v) => !v)}
-            className="relative w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center text-lg">
+            className="relative w-10 h-10 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-slate-200/70 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex items-center justify-center text-lg">
             🔔
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold animate-pulse-soft">3</span>
           </button>
@@ -107,14 +109,14 @@ export default function TopBar() {
 
         {/* theme toggle */}
         <button onClick={() => dispatch(toggleTheme())}
-          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center text-lg"
+          className="w-10 h-10 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-slate-200/70 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex items-center justify-center text-lg"
           title={dark ? 'Light mode' : 'Dark mode'}>
-          {dark ? '☀️' : '🌙'}
+          <span className="inline-block transition-transform duration-500 hover:rotate-45">{dark ? '☀️' : '🌙'}</span>
         </button>
 
         {/* user menu */}
         <div className="relative" ref={menuRef}>
-          <button onClick={() => setMenuOpen((v) => !v)} className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button onClick={() => setMenuOpen((v) => !v)} className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-slate-200/70 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white flex items-center justify-center text-xs font-bold shadow">
               {user?.firstName?.[0]}{user?.lastName?.[0]}
             </div>
