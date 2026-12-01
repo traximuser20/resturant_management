@@ -45,7 +45,7 @@ export default function Layout() {
           </NavLink>
         ))}
         <div className="pt-4 space-y-2">
-          <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full px-3 py-2 rounded-xl text-gray-800 bg-white/90">
+          <select value={lang} onChange={(e) => setLang(e.target.value)} className="w-full px-3 py-2 rounded-xl text-gray-800 dark:text-gray-100 bg-white/90 dark:bg-gray-700">
             <option value="es">🇪🇸 Español</option>
             <option value="en">🇬🇧 English</option>
           </select>

@@ -18,7 +18,7 @@ export default function TablesPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['tables'] }),
   });
 
-  const statusColor: any = { FREE: 'bg-green-100 text-green-700', OCCUPIED: 'bg-red-100 text-red-700', RESERVED: 'bg-yellow-100 text-yellow-700', CLEANING: 'bg-gray-200 text-gray-700' };
+  const statusColor: any = { FREE: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', OCCUPIED: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', RESERVED: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', CLEANING: 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200' };
 
   return (
     <div className="space-y-4">
