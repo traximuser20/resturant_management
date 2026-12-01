@@ -11,11 +11,3 @@
     "typescript": "^5.0.0"
   }
 }
-EOF
-cat > /home/arch/Documents/practice/nestjs/resturant_management/packages/shared/tsconfig.json <<'EOF'
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist", "rootDir": "src" },
-  "include": ["src"]
-}
-EOF

@@ -42,4 +42,3 @@ export interface Order {
   total: number;
   createdAt: string;
 }
-EOF
