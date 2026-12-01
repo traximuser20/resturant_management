@@ -13,39 +13,50 @@ export default function InventoryPage() {
     mutationFn: async () => api.post('/inventory/ingredients', { name, unit, minStock: +minStock, currentStock: 0 }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['ingredients'] }); setName(''); },
   });
-
   const adjust = useMutation({
     mutationFn: async ({ id, quantity, type }: any) => api.post(`/inventory/ingredients/${id}/adjust`, { quantity, type }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ingredients'] }),
   });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold animate-fade-in">Inventory & Stock</h1>
-      <div className="flex gap-2">
-        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600 w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        <input className="border p-2 rounded dark:bg-slate-700 dark:text-white dark:border-slate-600 w-24" placeholder="Min" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
-        <button onClick={() => create.mutate()} className="bg-indigo-600 text-white px-4 rounded">Add</button>
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <h1 className="text-3xl font-bold animate-fade-in bg-gradient-to-r from-indigo-600 to-indigo-400 bg-clip-text text-transparent">Inventory & Stock</h1>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Track ingredients and low-stock alerts</p>
       </div>
-      <div className="bg-white dark:bg-slate-800 rounded shadow overflow-hidden">
+      <div className="card-elevated flex gap-2 flex-wrap items-center">
+        <input className="input" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
+        <input className="input w-24" placeholder="Min" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
+        <button onClick={() => create.mutate()} className="btn-primary">+ Add</button>
+      </div>
+      <div className="card overflow-hidden p-0">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700"><tr><th className="p-2 text-left">Name</th><th className="p-2">Unit</th><th className="p-2">Stock</th><th className="p-2">Min</th><th className="p-2">Adjust</th></tr></thead>
-          <tbody>
+          <thead className="bg-slate-50 dark:bg-slate-700/50">
+            <tr>
+              <th className="p-3 text-left font-medium">Ingredient</th>
+              <th className="p-3 text-center font-medium">Unit</th>
+              <th className="p-3 text-center font-medium">Stock</th>
+              <th className="p-3 text-center font-medium">Min</th>
+              <th className="p-3 text-center font-medium">Adjust</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y dark:divide-slate-700">
             {(ingredients || []).map((i: any) => (
-              <tr key={i.id} className="border-t">
-                <td className="p-2">{i.name}</td>
-                <td className="p-2 text-center">{i.unit}</td>
-                <td className={`p-2 text-center ${i.currentStock <= i.minStock ? 'text-red-600 font-bold' : ''}`}>{i.currentStock}</td>
-                <td className="p-2 text-center">{i.minStock}</td>
-                <td className="p-2 text-center">
-                  <button onClick={() => adjust.mutate({ id: i.id, quantity: 1, type: 'IN' })} className="text-green-600 mr-2">+1</button>
-                  <button onClick={() => adjust.mutate({ id: i.id, quantity: 1, type: 'OUT' })} className="text-red-600">-1</button>
+              <tr key={i.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                <td className="p-3 font-medium">{i.name}</td>
+                <td className="p-3 text-center text-slate-500">{i.unit}</td>
+                <td className={`p-3 text-center font-bold ${i.currentStock <= i.minStock ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>{i.currentStock}</td>
+                <td className="p-3 text-center text-slate-500">{i.minStock}</td>
+                <td className="p-3 text-center space-x-2">
+                  <button onClick={() => adjust.mutate({ id: i.id, quantity: 1, type: 'IN' })} className="text-emerald-600 hover:text-emerald-700 font-bold">+1</button>
+                  <button onClick={() => adjust.mutate({ id: i.id, quantity: 1, type: 'OUT' })} className="text-red-600 hover:text-red-700 font-bold">-1</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {(!ingredients || ingredients.length === 0) && <div className="p-6 text-center text-slate-400">No ingredients.</div>}
       </div>
     </div>
   );
