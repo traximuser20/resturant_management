@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { OrdersService } from './orders.service';
+import { CreateOrderDto } from './dto/order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -13,7 +14,7 @@ export class OrdersController {
   constructor(private svc: OrdersService) {}
 
   @Post()
-  create(@Request() req: any, @Body() body: any) { return this.svc.create(req.user.restaurantId, body); }
+  create(@Request() req: any, @Body() body: CreateOrderDto) { return this.svc.create(req.user.restaurantId, body); }
 
   @Get()
   list(@Request() req: any, @Query('status') status?: string) { return this.svc.list(req.user.restaurantId, status); }

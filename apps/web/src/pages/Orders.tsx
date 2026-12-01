@@ -1,9 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../lib/api';
+import { socket } from '../lib/socket';
 
 export default function OrdersPage() {
   const qc = useQueryClient();
+  useEffect(() => {
+    socket.on('order:created', () => qc.invalidateQueries({ queryKey: ['orders'] }));
+    socket.on('order:status', () => qc.invalidateQueries({ queryKey: ['orders'] }));
+    return () => { socket.off('order:created'); socket.off('order:status'); };
+  }, [qc]);
   const { data: orders } = useQuery({ queryKey: ['orders'], queryFn: async () => (await api.get('/orders')).data });
   const { data: menuItems } = useQuery({ queryKey: ['menu-items'], queryFn: async () => (await api.get('/menu/items')).data });
   const { data: tables } = useQuery({ queryKey: ['tables'], queryFn: async () => (await api.get('/tables')).data });

@@ -35,6 +35,7 @@ export class AuthService {
     if (!user || !user.isActive) throw new UnauthorizedException('Invalid credentials');
     const ok = await bcrypt.compare(dto.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
+    await this.prisma.auditLog.create({ data: { restaurantId: user.restaurantId, userId: user.id, action: 'LOGIN', entity: 'User', entityId: user.id } });
     return this.issueTokens(user.id, user.restaurantId, user.role);
   }
 

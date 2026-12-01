@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { OrdersGateway } from './orders.gateway';
 
 @Injectable()
 export class OrdersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private gateway: OrdersGateway) {}
 
   async create(restaurantId: string, data: any) {
     const count = await this.prisma.order.count({ where: { restaurantId } });
@@ -46,7 +47,9 @@ export class OrdersService {
         }
       }
     }
-    return this.findOne(restaurantId, order.id);
+    const result = await this.findOne(restaurantId, order.id);
+    this.gateway.emitOrderCreated(restaurantId, result);
+    return result;
   }
 
   list(restaurantId: string, status?: string) {
@@ -66,6 +69,7 @@ export class OrdersService {
   async updateStatus(restaurantId: string, id: string, status: string) {
     const order = await this.findOne(restaurantId, id);
     const updated = await this.prisma.order.update({ where: { id }, data: { status: status as any } });
+    this.gateway.emitStatusChanged(restaurantId, updated);
     if (status === 'PAID') {
       const existing = await this.prisma.invoice.findUnique({ where: { orderId: id } });
       if (!existing) {

@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { MenuService } from './menu.service';
+import { CreateCategoryDto, CreateMenuItemDto } from './dto/menu.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -18,7 +19,7 @@ export class MenuController {
   @Post('categories')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  createCategory(@Request() req: any, @Body() body: any) { return this.svc.createCategory(req.user.restaurantId, body); }
+  createCategory(@Request() req: any, @Body() body: CreateCategoryDto) { return this.svc.createCategory(req.user.restaurantId, body); }
 
   @Patch('categories/:id')
   @UseGuards(RolesGuard)
@@ -36,7 +37,7 @@ export class MenuController {
   @Post('items')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  createItem(@Request() req: any, @Body() body: any) { return this.svc.createItem(req.user.restaurantId, body); }
+  createItem(@Request() req: any, @Body() body: CreateMenuItemDto) { return this.svc.createItem(req.user.restaurantId, body); }
 
   @Patch('items/:id')
   @UseGuards(RolesGuard)

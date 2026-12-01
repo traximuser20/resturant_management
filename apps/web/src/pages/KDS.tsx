@@ -1,8 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import api from '../lib/api';
+import { socket } from '../lib/socket';
 
 export default function KDSPage() {
   const qc = useQueryClient();
+  useEffect(() => {
+    socket.on('order:created', () => qc.invalidateQueries({ queryKey: ['kds-tickets'] }));
+    return () => { socket.off('order:created'); };
+  }, [qc]);
   const { data: tickets } = useQuery({ queryKey: ['kds-tickets'], queryFn: async () => (await api.get('/kds/tickets')).data });
 
   const bump = useMutation({

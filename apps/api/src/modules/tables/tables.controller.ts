@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { TablesService } from './tables.service';
+import { CreateTableDto } from './dto/table.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -18,7 +19,7 @@ export class TablesController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  create(@Request() req: any, @Body() body: any) { return this.svc.create(req.user.restaurantId, body); }
+  create(@Request() req: any, @Body() body: CreateTableDto) { return this.svc.create(req.user.restaurantId, body); }
 
   @Patch(':id')
   update(@Request() req: any, @Param('id') id: string, @Body() body: any) { return this.svc.update(req.user.restaurantId, id, body); }
