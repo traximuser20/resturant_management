@@ -35,6 +35,15 @@ export class OrdersService {
             notes: it.notes,
           },
         });
+        // deduct stock via recipe
+        const recipes = await this.prisma.recipe.findMany({ where: { menuItemId: it.menuItemId } });
+        for (const r of recipes) {
+          const ing = await this.prisma.ingredient.findUnique({ where: { id: r.ingredientId } });
+          if (ing) {
+            await this.prisma.stockMovement.create({ data: { restaurantId, ingredientId: r.ingredientId, type: 'OUT', quantity: r.quantity * (it.quantity || 1), reason: `Order ${order.id}` } });
+            await this.prisma.ingredient.update({ where: { id: r.ingredientId }, data: { currentStock: ing.currentStock - r.quantity * (it.quantity || 1) } });
+          }
+        }
       }
     }
     return this.findOne(restaurantId, order.id);
@@ -55,8 +64,23 @@ export class OrdersService {
   }
 
   async updateStatus(restaurantId: string, id: string, status: string) {
-    await this.findOne(restaurantId, id);
-    return this.prisma.order.update({ where: { id }, data: { status: status as any } });
+    const order = await this.findOne(restaurantId, id);
+    const updated = await this.prisma.order.update({ where: { id }, data: { status: status as any } });
+    if (status === 'PAID') {
+      const existing = await this.prisma.invoice.findUnique({ where: { orderId: id } });
+      if (!existing) {
+        const items = order.items || [];
+        const subtotal = items.reduce((s: number, i: any) => s + (i.totalPrice || 0), 0);
+        const tax = Math.round(subtotal * 0.1);
+        const invoice = await this.prisma.invoice.create({
+          data: { restaurantId, orderId: id, invoiceNumber: `INV-${Date.now()}`, subtotal, tax, total: subtotal + tax, status: 'PAID', paidAt: new Date() },
+        });
+        for (const it of items) {
+          await this.prisma.invoiceItem.create({ data: { invoiceId: invoice.id, menuItemId: it.menuItemId, description: it.menuItem?.name || 'Item', quantity: it.quantity, unitPrice: it.unitPrice, total: it.totalPrice } });
+        }
+      }
+    }
+    return updated;
   }
 
   async addItem(restaurantId: string, orderId: string, item: any) {
