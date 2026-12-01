@@ -13,12 +13,13 @@ import BillingPage from './pages/Billing';
 import StaffPage from './pages/Staff';
 import CrmPage from './pages/Crm';
 import ReportsPage from './pages/Reports';
-import { useAuthStore } from './stores/auth';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store';
 
 const qc = new QueryClient();
 
 function Protected({ children }: { children: React.ReactNode }) {
-  const token = useAuthStore((s) => s.accessToken);
+  const token = useSelector((s: RootState) => s.auth.accessToken);
   if (!token) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }

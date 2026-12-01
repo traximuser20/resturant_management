@@ -1,7 +1,10 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/auth';
-import { useThemeStore } from '../stores/theme';
-import { useLangStore, t } from '../lib/i18n';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout as logoutAction } from '../store/authSlice';
+import { toggle as toggleTheme } from '../store/themeSlice';
+import { setLang as setLangAction } from '../store/langSlice';
+import { t } from '../lib/i18n';
+import type { RootState, AppDispatch } from '../store';
 
 const nav = [
   { to: '/dashboard', key: 'dashboard' },
@@ -18,10 +21,14 @@ const nav = [
 ];
 
 export default function Layout() {
-  const logout = useAuthStore((s) => s.logout);
+  const dispatch = useDispatch<AppDispatch>();
+  const logout = () => dispatch(logoutAction());
   const navigate = useNavigate();
-  const { dark, toggle } = useThemeStore();
-  const { lang, setLang } = useLangStore();
+  const dark = useSelector((s: RootState) => s.theme.dark);
+  const lang = useSelector((s: RootState) => s.lang.lang);
+  const toggle = () => dispatch(toggleTheme());
+  const setLang = (l: string) => dispatch(setLangAction(l));
+
   return (
     <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
       <aside className="w-56 bg-orange-700 text-white p-4 space-y-1">
@@ -39,7 +46,7 @@ export default function Layout() {
           {dark ? 'Light mode' : 'Dark mode'}
         </button>
         <button onClick={() => { logout(); navigate('/login'); }} className="mt-2 w-full text-left px-3 py-2 rounded hover:bg-orange-600">
-          Logout
+          {t('logout')}
         </button>
       </aside>
       <main className="flex-1 p-6 overflow-auto text-gray-900 dark:text-gray-100">

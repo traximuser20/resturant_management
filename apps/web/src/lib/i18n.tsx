@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+
 
 const dict: Record<string, Record<string, string>> = {
   en: {
@@ -15,12 +15,13 @@ const dict: Record<string, Record<string, string>> = {
   },
 };
 
-export const useLangStore = create<{ lang: string; setLang: (l: string) => void }>((set) => ({
-  lang: localStorage.getItem('lang') || 'es',
-  setLang: (l) => { localStorage.setItem('lang', l); set({ lang: l }); },
-}));
+import { store } from '../store';
+import { setLang as setLangAction } from '../store/langSlice';
+
+export const useLang = () => store.getState().lang.lang;
+export const setLang = (l: string) => store.dispatch(setLangAction(l));
 
 export function t(key: string): string {
-  const lang = useLangStore.getState().lang;
+  const lang = store.getState().lang.lang;
   return dict[lang]?.[key] || dict.en[key] || key;
 }

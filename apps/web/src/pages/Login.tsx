@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import api from '../lib/api';
-import { useAuthStore } from '../stores/auth';
+import { setAuth as setAuthAction } from '../store/authSlice';
+import type { AppDispatch } from '../store';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -9,13 +11,13 @@ export default function Login() {
   const [restaurantId, setRestaurantId] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const setAuth = useAuthStore((s) => s.setAuth);
+  const dispatch = useDispatch<AppDispatch>();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const res = await api.post('/auth/login', { email, password, restaurantId });
-      setAuth(res.data.user, res.data.accessToken);
+      dispatch(setAuthAction({ user: res.data.user, token: res.data.accessToken }));
       navigate('/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed');
