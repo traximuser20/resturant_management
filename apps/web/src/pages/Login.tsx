@@ -30,14 +30,14 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-100 via-amber-50 to-orange-200 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-amber-50 to-indigo-200 dark:from-gray-900 dark:to-gray-800">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-6xl mb-2">🍽️</div>
-          <h1 className="text-3xl font-bold text-orange-700 dark:text-orange-400">Resto Manager</h1>
+          <h1 className="text-3xl font-bold text-indigo-700 dark:text-indigo-400">Resto Manager</h1>
           <p className="text-gray-500 dark:text-gray-400 dark:text-gray-400 mt-1">Sign in to your restaurant</p>
         </div>
-        <form onSubmit={submit} className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl space-y-4 border border-orange-100 dark:border-gray-700">
+        <form onSubmit={submit} className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl space-y-4 border border-indigo-100 dark:border-gray-700">
           {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl">{error}</div>}
           <input className="input w-full" placeholder="Restaurant ID" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
           <input className="input w-full" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />

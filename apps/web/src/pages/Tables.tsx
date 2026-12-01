@@ -26,7 +26,7 @@ export default function TablesPage() {
       <div className="flex gap-2">
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Table #" value={number} onChange={(e) => setNumber(e.target.value)} />
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-20" placeholder="Seats" value={seats} onChange={(e) => setSeats(e.target.value)} />
-        <button onClick={() => create.mutate()} className="bg-orange-600 text-white px-4 rounded">Add</button>
+        <button onClick={() => create.mutate()} className="bg-indigo-600 text-white px-4 rounded">Add</button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {(tables || []).map((t: any) => (

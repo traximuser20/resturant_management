@@ -15,7 +15,7 @@ export default function StaffPage() {
             <div key={s.id} className="p-3 flex justify-between">
               <span>{s.user?.firstName} {s.user?.lastName}</span>
               <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(s.startTime).toLocaleString()} - {new Date(s.endTime).toLocaleString()}</span>
-              <span className="text-sm text-orange-600">{s.status}</span>
+              <span className="text-sm text-indigo-600">{s.status}</span>
             </div>
           ))}
         </div>

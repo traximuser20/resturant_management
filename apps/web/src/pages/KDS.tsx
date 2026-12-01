@@ -26,7 +26,7 @@ export default function KDSPage() {
       <h1 className="text-2xl font-bold">Kitchen Display System</h1>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(tickets || []).map((t: any) => (
-          <div key={t.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow border-l-4 border-orange-500">
+          <div key={t.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow border-l-4 border-indigo-500">
             <p className="font-semibold">Ticket {t.id.slice(0, 6)}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{t.status}</p>
             <p className="text-xs text-gray-400">{t.items?.length || 0} items</p>

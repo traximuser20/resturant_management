@@ -45,7 +45,7 @@ export default function OrdersPage() {
           {(menuItems || []).map((m: any) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-16" value={qty} onChange={(e) => setQty(e.target.value)} />
-        <button onClick={() => createOrder.mutate()} className="bg-orange-600 text-white px-4 rounded">Create Order</button>
+        <button onClick={() => createOrder.mutate()} className="bg-indigo-600 text-white px-4 rounded">Create Order</button>
       </div>
       <div className="space-y-2">
         {(orders || []).map((o: any) => (

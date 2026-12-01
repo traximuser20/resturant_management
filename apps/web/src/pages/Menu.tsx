@@ -31,14 +31,14 @@ export default function MenuPage() {
           <option value="">Category</option>
           {(categories || []).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <button onClick={() => createItem.mutate()} className="bg-orange-600 text-white px-4 rounded">Add Item</button>
+        <button onClick={() => createItem.mutate()} className="bg-indigo-600 text-white px-4 rounded">Add Item</button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(items || []).map((it: any) => (
           <div key={it.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow">
             <h3 className="font-semibold">{it.name}</h3>
             <p className="text-gray-500 dark:text-gray-400 text-sm">{it.description}</p>
-            <p className="text-orange-600 font-bold mt-2">${(it.price / 100).toFixed(2)}</p>
+            <p className="text-indigo-600 font-bold mt-2">${(it.price / 100).toFixed(2)}</p>
             <span className={`text-xs ${it.isAvailable ? 'text-green-600' : 'text-red-600'}`}>{it.isAvailable ? 'Available' : 'Unavailable'}</span>
           </div>
         ))}

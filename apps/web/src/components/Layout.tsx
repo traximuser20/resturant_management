@@ -31,13 +31,13 @@ export default function Layout() {
   const user = useSelector((s: RootState) => s.auth.user);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
-      <aside className="w-64 bg-gradient-to-b from-orange-600 to-orange-800 text-white p-5 space-y-1 shadow-xl">
+    <div className="flex min-h-screen bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+      <aside className="w-64 bg-gradient-to-b from-indigo-600 to-indigo-800 text-white p-5 space-y-1 shadow-xl">
         <div className="mb-6">
           <h2 className="text-2xl font-bold tracking-tight">🍽️ Resto</h2>
-          <p className="text-xs text-orange-200 mt-1">Management System</p>
+          <p className="text-xs text-indigo-200 mt-1">Management System</p>
         </div>
-        {user && <p className="text-xs text-orange-200 mb-4">Hi, {user.firstName}</p>}
+        {user && <p className="text-xs text-indigo-200 mb-4">Hi, {user.firstName}</p>}
         {nav.map((n) => (
           <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-xl transition ${isActive ? 'bg-white/20 shadow' : 'hover:bg-white/10'}`}>
             <span>{n.icon}</span>

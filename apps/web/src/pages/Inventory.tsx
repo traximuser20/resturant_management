@@ -26,7 +26,7 @@ export default function InventoryPage() {
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-24" placeholder="Min" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
-        <button onClick={() => create.mutate()} className="bg-orange-600 text-white px-4 rounded">Add</button>
+        <button onClick={() => create.mutate()} className="bg-indigo-600 text-white px-4 rounded">Add</button>
       </div>
       <div className="bg-white dark:bg-gray-800 rounded shadow overflow-hidden">
         <table className="w-full text-sm">

@@ -20,7 +20,7 @@ export default function ReservationsPage() {
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="number" placeholder="Party" value={form.partySize} onChange={(e) => setForm({ ...form, partySize: e.target.value })} />
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="datetime-local" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
         <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="datetime-local" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
-        <button onClick={() => create.mutate()} className="bg-orange-600 text-white rounded">Book</button>
+        <button onClick={() => create.mutate()} className="bg-indigo-600 text-white rounded">Book</button>
       </div>
       <div className="space-y-2">
         {(list || []).map((r: any) => (
@@ -29,7 +29,7 @@ export default function ReservationsPage() {
               <p className="font-semibold">{r.customerName} ({r.partySize})</p>
               <p className="text-sm text-gray-500 dark:text-gray-400">{new Date(r.startTime).toLocaleString()} → {new Date(r.endTime).toLocaleString()}</p>
             </div>
-            <span className="text-sm text-orange-600">{r.status}</span>
+            <span className="text-sm text-indigo-600">{r.status}</span>
           </div>
         ))}
       </div>
