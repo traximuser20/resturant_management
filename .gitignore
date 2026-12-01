@@ -3,6 +3,7 @@ dist
 .env
 *.log
 .DS_Store
+.vercel
 apps/api/dist
 apps/web/dist
 apps/api/.env

@@ -7,12 +7,12 @@ export class OrdersGateway implements OnGatewayConnection {
 
   handleConnection(client: Socket) {
     const restaurantId = client.handshake.query.restaurantId as string;
-    if (restaurantId) client.join(`restaurant:${restaurantId}`);
+    if (restaurantId) void client.join(`restaurant:${restaurantId}`);
   }
 
   @SubscribeMessage('join')
   handleJoin(@ConnectedSocket() client: Socket, @MessageBody() data: { restaurantId: string }) {
-    client.join(`restaurant:${data.restaurantId}`);
+    void client.join(`restaurant:${data.restaurantId}`);
     return { event: 'joined', data };
   }
 

@@ -29,16 +29,18 @@ Frontend (`apps/web`):
 - Socket.IO client, dark/light theme, i18n (EN + ES, hand-rolled, default EN in code)
 
 Infra:
-- Docker + docker-compose (dev only: postgres 16, redis, api, web, nginx), multi-stage Dockerfiles
-- GitHub Actions: `ci.yml` builds + lints (lint is `|| true`, **no test step**); `cd.yml` is a placeholder
-- Nginx reverse proxy (`nginx.conf`)
+- Docker + docker-compose (dev: postgres 16, redis, api, web, nginx; api container runs
+  `prisma migrate deploy` then starts), multi-stage Dockerfiles (`Dockerfile.api`, `Dockerfile.web`)
+- GitHub Actions: `ci.yml` (api: install→prisma generate→lint→build→unit→migrate→e2e w/ Postgres service; web: install→lint→build), `cd.yml` (push to `master`: build+push API image to GHCR, deploy web to Vercel)
+- Nginx reverse proxy (`nginx.conf`, proxies `/api/`→api, `/`→web, WS upgrade headers)
 - Redis is provisioned in compose but **unused by app code** (no BullMQ/queues yet)
+- Web deploys to Vercel (production) from the CD workflow; API deploys as a Docker image
 
 Quality (ACTUAL tooling — verified, differs from the original spec):
-- **oxlint** per app (`npm run lint --prefix apps/api|web`); root `npm run lint` has NO config and fails
-- **Vitest** for API tests (`*.spec.ts` beside code, `test/` for e2e) — NOT Jest, no Supertest yet
+- **oxlint** per app (`npm run lint --prefix apps/api|web`; **0 errors** — only warnings remain)
+- **Vitest** for API tests (`*.spec.ts` beside code, `test/` for e2e) — NOT Jest; supertest present
 - Prettier (`npm run format`), conventional commits (config exists; **no Husky hooks installed**)
-- **No Playwright / no E2E suite yet**; root `npm run test:e2e` points to a non-existent web script
+- **No Playwright / no E2E suite yet**; `npm run test:e2e` now points at the API e2e (works)
 
 ## Core Modules (implement all)
 
@@ -95,12 +97,12 @@ npm run build
 # test (ACTUAL — verified working forms)
 npm run test --prefix apps/api          # vitest unit tests
 npm run test:e2e --prefix apps/api      # vitest e2e (test/)
-npm run test:e2e                        # ❌ broken: references missing apps/web script
+npm run test:e2e                        # ✅ now works (delegates to apps/api)
 
 # lint (ACTUAL)
-npm run lint --prefix apps/api          # oxlint (3 known errors: no-floating-promises)
-npm run lint --prefix apps/web          # oxlint (clean, 3 warnings)
-npm run lint                            # ❌ broken: no root ESLint config
+npm run lint --prefix apps/api          # oxlint (0 errors — 3 warnings only)
+npm run lint --prefix apps/web          # oxlint (0 errors, 2 warnings)
+npm run lint                            # ✅ now works (workspaces: api + web)
 npm run format                          # prettier
 
 # db (run inside apps/api)
@@ -114,8 +116,10 @@ docker compose up -d                     # dev only; docker-compose.prod.yml doe
 
 - ✅ All 12 modules exist end-to-end (Prisma model → service → controller → DTO → screen), builds pass.
 - ✅ Auth (JWT + refresh rotation + `RolesGuard` RBAC), `restaurantId` tenancy, money-in-cents, realtime orders via Socket.IO.
-- ❌ Lint: 3 `no-floating-promises` errors (`orders.gateway.ts` ×2, `main.ts`); root `lint`/`test:e2e` scripts broken.
-- ⚠️ Tests: 1 vitest scaffold test only; CI runs no tests; CD is a placeholder.
+- ✅ Lint green on both apps (oxlint): api 0 errors (3 warnings), web 0 errors (2 warnings) — `no-floating-promises` fixed (`void` / `void bootstrap()`).
+- ✅ Tests: api unit (1 scaffold) + e2e (app) green locally with Postgres; root `lint` and `test:e2e` scripts now work via workspaces.
+- ✅ CI (`.github/workflows/ci.yml`): api job (install → prisma generate → lint → build → unit → migrate → e2e w/ Postgres 16 service), web job (install → lint → build).
+- ✅ CD (`.github/workflows/cd.yml`): on push to `master` — builds & pushes `Dockerfile.api` to GHCR, deploys web to Vercel (Vercel CLI: pull → build --prod → deploy --prebuilt --prod).
 - ❌ Not built: Stripe, PDF receipts, CSV export, QR ordering, S3 uploads, Redis/BullMQ usage,
   email/SMS delivery (notifications are DB rows only), audit-log writes beyond login.
 - ⚠️ Web bundle: 901 kB single chunk (needs route-level code splitting).

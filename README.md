@@ -255,8 +255,8 @@ Run everything from the **repo root**:
 | `npm run dev:api` / `npm run dev:web` | one at a time |
 | `npm run build` | build all workspaces |
 | `npm run test` | API unit tests (Vitest) |
-| `npm run test:e2e` | ⚠️ **broken** — points at a web script that doesn't exist. Use `npm run test:e2e --prefix apps/api` |
-| `npm run lint` | ⚠️ **broken** — root ESLint has no config. Use `npm run lint --prefix apps/api` / `--prefix apps/web` (oxlint) |
+| `npm run test:e2e` | API e2e via Vitest (Postgres required) — ✅ works now |
+| `npm run lint` | oxlint for api + web workspaces — ✅ works now (0 errors) |
 | `npm run format` | Prettier write |
 | `npx prisma migrate dev` | *(in `apps/api`)* create/apply migration |
 | `npx prisma db seed` | *(in `apps/api`)* seed demo data |
@@ -272,10 +272,10 @@ Verified by running the toolchain, not by reading `plan.md`:
 | `npm run build --prefix apps/api` | ✅ passes |
 | `npm run build --prefix apps/web` | ✅ passes (⚠️ one 901 kB chunk — needs code-splitting) |
 | `npm run test --prefix apps/api` | ⚠️ **1 test** (scaffold only) — the module suites aren't written yet |
-| `npm run lint --prefix apps/api` | ❌ **3 errors** — `no-floating-promises` in `orders.gateway.ts`, `main.ts` |
-| `npm run lint --prefix apps/web` | ✅ 0 errors, 3 warnings |
-| CI (`.github/workflows/ci.yml`) | ⚠️ builds only — lint is `|| true`, **tests never run** |
-| CD (`.github/workflows/cd.yml`) | 🚧 placeholder (`echo "docker build/push placeholder"`) |
+| `npm run lint --prefix apps/api` | ✅ **0 errors** (was: 3 `no-floating-promises` — fixed) |
+| `npm run lint --prefix apps/web` | ✅ 0 errors, 2 warnings |
+| CI (`.github/workflows/ci.yml`) | ✅ api (install→prisma→lint→build→unit→migrate→e2e w/ Postgres 16 service) + web (install→lint→build) jobs |
+| CD (`.github/workflows/cd.yml`) | ✅ push to `master`: builds & pushes API image to GHCR, deploys web to Vercel |
 
 **Honest scorecard against the original spec:** all 12 module backends and their screens exist and
 wire together; auth, RBAC, tenancy, money-in-cents and realtime are real. Testing, CI gating and six
@@ -283,18 +283,31 @@ spec features (payments, exports, QR, notification delivery, uploads, background
 
 ---
 
+## 🚀 Deployment (Vercel + GitHub Actions)
+
+- **Web** is deployed to **Vercel** (production) by the CD workflow on every push to `master`.
+  - Vercel project: framework **Vite**, **Root Directory: `apps/web`**, build `vite build`, output `dist`
+    (SPA rewrites in [`apps/web/vercel.json`](apps/web/vercel.json)).
+  - Required env var: `VITE_API_URL` (public API base, e.g. `https://<api-host>/api`).
+  - Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
+- **API** deploys as a Docker image to **GitHub Container Registry** (`ghcr.io/<owner>/<repo>-api`),
+  built from `Dockerfile.api`; runs `prisma migrate deploy` then starts the server.
+- Full runbook: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+---
+
 ## 🗺️ Roadmap
 
 Ordered by leverage:
 
-1. **Fix the quality gates** — 3 lint errors, root `lint`/`test:e2e` scripts, make CI run tests.
+1. ~~**Fix the quality gates** — 3 lint errors, root `lint`/`test:e2e` scripts, make CI run tests.~~ ✅ Done — lint green on both apps, root scripts fixed, CI runs lint+build+test+e2e.
 2. **Test suite** — unit tests per service + integration tests asserting `restaurantId` filtering.
 3. **Bundle health** — route-level `React.lazy` code splitting on the web app.
 4. **Delete the dead `src/stores/` Zustand layer** (Redux is live) — see [ADR-0002](docs/adr/0002-state-management.md).
 5. **Payments** — Stripe intents + signed webhooks → then receipts (PDF) and exports (CSV).
 6. **Notifications 2.0** — Redis/BullMQ queue → email/SMS delivery for orders & reservations.
 7. **QR table ordering** and menu image uploads (S3-compatible).
-8. **CD pipeline** that actually builds and pushes images.
+8. ~~**CD pipeline** that actually builds and pushes images.~~ ✅ Done — GHCR API image + Vercel web deploy.
 
 ---
 
@@ -308,6 +321,7 @@ Ordered by leverage:
 | [`restaurant-management-prompt.md`](restaurant-management-prompt.md) | Original scope / source of truth |
 | [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md) | Stack & defaults (money = cents, UTC, tenancy) |
 | [`docs/adr/0002-state-management.md`](docs/adr/0002-state-management.md) | Redux Toolkit over Zustand |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel (web) + GitHub Actions/CD + Docker deployment runbook |
 | [`apps/api/README.md`](apps/api/README.md) | API-specific setup & module notes |
 | [`apps/web/README.md`](apps/web/README.md) | Web-specific setup & screens |
 
