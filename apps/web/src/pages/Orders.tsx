@@ -6,7 +6,8 @@ import { useEffect } from 'react';
 
 export default function OrdersPage() {
   const qc = useQueryClient();
-  const { data: orders } = useQuery({ queryKey: ['orders'], queryFn: async () => (await api.get('/orders')).data });
+  const { data: ordersRes } = useQuery({ queryKey: ['orders'], queryFn: async () => (await api.get('/orders')).data });
+  const orders = ordersRes?.data || ordersRes;
   const { data: menuItems } = useQuery({ queryKey: ['menu-items'], queryFn: async () => (await api.get('/menu/items')).data });
   const { data: tables } = useQuery({ queryKey: ['tables'], queryFn: async () => (await api.get('/tables')).data });
 

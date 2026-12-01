@@ -15,6 +15,8 @@ import CrmPage from './pages/Crm';
 import ReportsPage from './pages/Reports';
 import { useSelector } from 'react-redux';
 import type { RootState } from './store';
+import { ToastProvider } from './lib/toast';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const qc = new QueryClient();
 
@@ -26,8 +28,10 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <QueryClientProvider client={qc}>
-      <BrowserRouter>
+    <ErrorBoundary>
+      <ToastProvider>
+        <QueryClientProvider client={qc}>
+          <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<Protected><Layout /></Protected>}>
@@ -43,9 +47,12 @@ export default function App() {
             <Route path="staff" element={<StaffPage />} />
             <Route path="crm" element={<CrmPage />} />
             <Route path="reports" element={<ReportsPage />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
-    </QueryClientProvider>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }

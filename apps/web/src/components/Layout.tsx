@@ -5,6 +5,7 @@ import { toggle as toggleTheme } from '../store/themeSlice';
 import { setLang as setLangAction } from '../store/langSlice';
 import { t } from '../lib/i18n';
 import type { RootState, AppDispatch } from '../store';
+import TopBar from './TopBar';
 
 const nav = [
   { to: '/dashboard', key: 'dashboard', icon: '📊', color: 'from-indigo-400 to-indigo-600' },
@@ -111,6 +112,7 @@ export default function Layout() {
         </div>
       </aside>
       <main className="flex-1 p-8 overflow-auto animate-fade-in">
+        <TopBar />
         <Outlet />
       </main>
     </div>

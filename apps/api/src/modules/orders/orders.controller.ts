@@ -17,7 +17,9 @@ export class OrdersController {
   create(@Request() req: any, @Body() body: CreateOrderDto) { return this.svc.create(req.user.restaurantId, body); }
 
   @Get()
-  list(@Request() req: any, @Query('status') status?: string) { return this.svc.list(req.user.restaurantId, status); }
+  list(@Request() req: any, @Query('status') status?: string, @Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.svc.list(req.user.restaurantId, status, page ? +page : 1, limit ? +limit : 20);
+  }
 
   @Get(':id')
   get(@Request() req: any, @Param('id') id: string) { return this.svc.findOne(req.user.restaurantId, id); }

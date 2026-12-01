@@ -10,4 +10,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Global 401 handling: expired/invalid session → clean logout
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const status = err?.response?.status;
+    const url: string = err?.config?.url || '';
+    if (status === 401 && !url.includes('/auth/login')) {
+      localStorage.removeItem('accessToken');
+      if (window.location.pathname !== '/login') window.location.href = '/login';
+    }
+    return Promise.reject(err);
+  },
+);
+
 export default api;

@@ -69,12 +69,19 @@ export class OrdersService {
     return result;
   }
 
-  list(restaurantId: string, status?: string) {
-    return this.prisma.order.findMany({
-      where: { restaurantId, ...(status ? { status: status as any } : {}) },
-      include: { items: { include: { menuItem: true } }, table: true },
-      orderBy: { createdAt: 'desc' },
-    });
+  async list(restaurantId: string, status?: string, page = 1, limit = 20) {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { restaurantId, ...(status ? { status: status as any } : {}) },
+        include: { items: { include: { menuItem: true } }, table: true },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.order.count({ where: { restaurantId, ...(status ? { status: status as any } : {}) } }),
+    ]);
+    return { data, total, page, limit };
   }
 
   async findOne(restaurantId: string, id: string) {

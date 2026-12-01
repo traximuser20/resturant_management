@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '../lib/api';
+import { StatsSkeleton } from '../components/Skeleton';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 export default function Dashboard() {
-  const { data } = useQuery({ queryKey: ['sales-summary'], queryFn: async () => (await api.get('/reports/sales-summary')).data });
-  const { data: topItems } = useQuery({ queryKey: ['top-items'], queryFn: async () => (await api.get('/reports/top-items')).data });
-  const { data: byHour } = useQuery({ queryKey: ['sales-by-hour'], queryFn: async () => (await api.get('/reports/sales-by-hour')).data });
+  const { data, isLoading: l1 } = useQuery({ queryKey: ['sales-summary'], queryFn: async () => (await api.get('/reports/sales-summary')).data });
+  const { data: topItems, isLoading: l2 } = useQuery({ queryKey: ['top-items'], queryFn: async () => (await api.get('/reports/top-items')).data });
+  const { data: byHour, isLoading: l3 } = useQuery({ queryKey: ['sales-by-hour'], queryFn: async () => (await api.get('/reports/sales-by-hour')).data });
+  const loading = l1 || l2 || l3;
 
   const chartData = Object.entries(byHour || {}).map(([h, v]) => ({ hour: `${h}:00`, revenue: (v as number) / 100 }));
 
@@ -26,6 +28,9 @@ export default function Dashboard() {
         <div className="text-sm text-slate-400">{new Date().toLocaleDateString()}</div>
       </div>
 
+      {loading ? (
+        <StatsSkeleton />
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 stagger">
         {stats.map((s) => (
           <div key={s.label} className={`card ${s.bg} hover:scale-[1.02] transition-transform cursor-default`}>
@@ -41,6 +46,7 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="card">
