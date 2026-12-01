@@ -47,10 +47,10 @@ export default function TopBar() {
       <div className="flex items-center gap-4">
         {/* breadcrumb */}
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-400">
             <span>Resto</span>
             <span>/</span>
-            <span className="text-indigo-500">{title}</span>
+            <span className="text-indigo-500 dark:text-indigo-400">{title}</span>
           </div>
           <h1 className="text-lg font-bold truncate text-slate-800 dark:text-slate-100">{title}</h1>
         </div>

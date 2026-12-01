@@ -11,6 +11,15 @@ html, body, #root { height: 100%; }
 body {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* Explicit base color: without this, elements with no text-* class inherit
+     the UA default (black) and become invisible on dark backgrounds. */
+  @apply text-slate-800 dark:text-slate-100;
+}
+html.dark {
+  color-scheme: dark;
+}
+html.dark body {
+  background-color: #0f172a; /* slate-900 — keeps scrollbars/theme consistent */
 }
 
 .card {
@@ -28,6 +37,36 @@ body {
 
 .dark input, .dark select, .dark textarea {
   color-scheme: dark;
+}
+
+/* Recharts — the default tooltip hardcodes #fff bg / #000 text inline.
+   !important is required to beat the inline styles. */
+.dark .recharts-default-tooltip {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgb(51 65 85) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+}
+.dark .recharts-tooltip-item,
+.dark .recharts-tooltip-label {
+  color: #e2e8f0 !important;
+}
+.dark .recharts-cartesian-axis-tick text,
+.dark .recharts-polar-angle-axis-tick text {
+  fill: #94a3b8;
+}
+.dark .recharts-cartesian-axis-line,
+.dark .recharts-cartesian-axis-tick-line {
+  stroke: #475569;
+}
+.dark .recharts-default-legend .recharts-legend-item-text {
+  color: #cbd5e1;
+}
+.dark .recharts-cartesian-grid line { stroke: rgba(148, 163, 184, 0.12); }
+/* Hover cursor band — default light-gray rect reads as a bright block on dark */
+.dark .recharts-tooltip-cursor {
+  fill: rgba(99, 102, 241, 0.14) !important;
+  stroke: rgba(148, 163, 184, 0.25) !important;
 }
 
 @keyframes fadeIn {
