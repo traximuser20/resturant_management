@@ -33,7 +33,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <aside className="relative w-72 shrink-0 bg-slate-900/70 dark:bg-slate-950/70 backdrop-blur-xl text-white shadow-2xl overflow-hidden border-r border-white/10">
+      <aside className="relative w-72 shrink-0 bg-slate-900/70 dark:bg-slate-950/70 text-white shadow-2xl overflow-hidden border-r border-white/10">
         {/* decorative aurora blobs — filter lives on the static inner layer so the
             animated wrapper only composites transform/opacity (GPU-friendly) */}
         <div className="absolute -top-20 -left-20 w-60 h-60 pointer-events-none animate-float">
@@ -61,7 +61,7 @@ export default function Layout() {
 
           {/* user chip */}
           {user && (
-            <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 backdrop-blur border border-white/10">
+            <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-fuchsia-500 flex items-center justify-center font-bold shadow-lg">
                 {user.firstName?.[0]}{user.lastName?.[0]}
               </div>
