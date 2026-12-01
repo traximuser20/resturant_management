@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import api from '../lib/api';
@@ -14,8 +14,7 @@ export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async () => {
     setLoading(true);
     setError('');
     try {
@@ -28,6 +27,18 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await doLogin();
+  };
+
+  useEffect(() => {
+    if (restaurantId && email && password) {
+      doLogin();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-amber-50 to-indigo-200 dark:from-gray-900 dark:to-gray-800">
