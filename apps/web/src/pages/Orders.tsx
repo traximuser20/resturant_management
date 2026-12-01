@@ -32,30 +32,30 @@ export default function OrdersPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Orders</h1>
-      <div className="bg-white p-4 rounded shadow flex gap-2 flex-wrap items-center">
-        <select className="border p-2 rounded" value={type} onChange={(e) => setType(e.target.value)}>
+      <div className="bg-white dark:bg-gray-800 p-4 rounded shadow flex gap-2 flex-wrap items-center">
+        <select className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" value={type} onChange={(e) => setType(e.target.value)}>
           <option>DINE_IN</option><option>TAKEAWAY</option><option>DELIVERY</option>
         </select>
-        <select className="border p-2 rounded" value={tableId} onChange={(e) => setTableId(e.target.value)}>
+        <select className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" value={tableId} onChange={(e) => setTableId(e.target.value)}>
           <option value="">No table</option>
           {(tables || []).map((t: any) => <option key={t.id} value={t.id}>Table {t.number}</option>)}
         </select>
-        <select className="border p-2 rounded" value={selectedItem} onChange={(e) => setSelectedItem(e.target.value)}>
+        <select className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" value={selectedItem} onChange={(e) => setSelectedItem(e.target.value)}>
           <option value="">Item</option>
           {(menuItems || []).map((m: any) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
-        <input className="border p-2 rounded w-16" value={qty} onChange={(e) => setQty(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-16" value={qty} onChange={(e) => setQty(e.target.value)} />
         <button onClick={() => createOrder.mutate()} className="bg-orange-600 text-white px-4 rounded">Create Order</button>
       </div>
       <div className="space-y-2">
         {(orders || []).map((o: any) => (
-          <div key={o.id} className="bg-white p-4 rounded shadow flex justify-between items-center">
+          <div key={o.id} className="bg-white dark:bg-gray-800 p-4 rounded shadow flex justify-between items-center">
             <div>
               <p className="font-semibold">Order #{o.orderNumber} · {o.type}</p>
-              <p className="text-sm text-gray-500">{o.items?.map((i: any) => i.menuItem?.name).join(', ')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{o.items?.map((i: any) => i.menuItem?.name).join(', ')}</p>
             </div>
             <div className="flex items-center gap-2">
-              <select className="border rounded p-1 text-sm" value={o.status} onChange={(e) => changeStatus.mutate({ id: o.id, status: e.target.value })}>
+              <select className="border rounded p-1 dark:bg-gray-700 dark:text-white text-sm" value={o.status} onChange={(e) => changeStatus.mutate({ id: o.id, status: e.target.value })}>
                 {['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'PAID', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}
               </select>
               <p className="font-bold">${(o.total / 100).toFixed(2)}</p>

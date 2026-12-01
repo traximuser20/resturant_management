@@ -24,8 +24,8 @@ export default function TablesPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Tables & Floor Plan</h1>
       <div className="flex gap-2">
-        <input className="border p-2 rounded" placeholder="Table #" value={number} onChange={(e) => setNumber(e.target.value)} />
-        <input className="border p-2 rounded w-20" placeholder="Seats" value={seats} onChange={(e) => setSeats(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Table #" value={number} onChange={(e) => setNumber(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-20" placeholder="Seats" value={seats} onChange={(e) => setSeats(e.target.value)} />
         <button onClick={() => create.mutate()} className="bg-orange-600 text-white px-4 rounded">Add</button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -33,7 +33,7 @@ export default function TablesPage() {
           <div key={t.id} className={`p-4 rounded shadow ${statusColor[t.status]}`}>
             <p className="font-bold text-lg">Table {t.number}</p>
             <p className="text-sm">{t.seats} seats · {t.section || 'main'}</p>
-            <select className="mt-2 border rounded p-1 text-sm" value={t.status} onChange={(e) => setStatus.mutate({ id: t.id, status: e.target.value })}>
+            <select className="mt-2 border rounded p-1 dark:bg-gray-700 dark:text-white text-sm" value={t.status} onChange={(e) => setStatus.mutate({ id: t.id, status: e.target.value })}>
               {['FREE', 'OCCUPIED', 'RESERVED', 'CLEANING'].map((s) => <option key={s}>{s}</option>)}
             </select>
           </div>

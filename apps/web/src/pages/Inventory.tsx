@@ -23,14 +23,14 @@ export default function InventoryPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Inventory & Stock</h1>
       <div className="flex gap-2">
-        <input className="border p-2 rounded" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="border p-2 rounded w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        <input className="border p-2 rounded w-24" placeholder="Min" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-20" placeholder="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600 w-24" placeholder="Min" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
         <button onClick={() => create.mutate()} className="bg-orange-600 text-white px-4 rounded">Add</button>
       </div>
-      <div className="bg-white rounded shadow overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded shadow overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50"><tr><th className="p-2 text-left">Name</th><th className="p-2">Unit</th><th className="p-2">Stock</th><th className="p-2">Min</th><th className="p-2">Adjust</th></tr></thead>
+          <thead className="bg-gray-50 dark:bg-gray-700"><tr><th className="p-2 text-left">Name</th><th className="p-2">Unit</th><th className="p-2">Stock</th><th className="p-2">Min</th><th className="p-2">Adjust</th></tr></thead>
           <tbody>
             {(ingredients || []).map((i: any) => (
               <tr key={i.id} className="border-t">

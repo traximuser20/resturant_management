@@ -15,19 +15,19 @@ export default function ReservationsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Reservations</h1>
-      <div className="bg-white p-4 rounded shadow grid grid-cols-2 md:grid-cols-5 gap-2">
-        <input className="border p-2 rounded" placeholder="Name" value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />
-        <input className="border p-2 rounded" type="number" placeholder="Party" value={form.partySize} onChange={(e) => setForm({ ...form, partySize: e.target.value })} />
-        <input className="border p-2 rounded" type="datetime-local" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
-        <input className="border p-2 rounded" type="datetime-local" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
+      <div className="bg-white dark:bg-gray-800 p-4 rounded shadow grid grid-cols-2 md:grid-cols-5 gap-2">
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" placeholder="Name" value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="number" placeholder="Party" value={form.partySize} onChange={(e) => setForm({ ...form, partySize: e.target.value })} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="datetime-local" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
+        <input className="border p-2 rounded dark:bg-gray-700 dark:text-white dark:border-gray-600" type="datetime-local" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
         <button onClick={() => create.mutate()} className="bg-orange-600 text-white rounded">Book</button>
       </div>
       <div className="space-y-2">
         {(list || []).map((r: any) => (
-          <div key={r.id} className="bg-white p-3 rounded shadow flex justify-between">
+          <div key={r.id} className="bg-white dark:bg-gray-800 p-3 rounded shadow flex justify-between">
             <div>
               <p className="font-semibold">{r.customerName} ({r.partySize})</p>
-              <p className="text-sm text-gray-500">{new Date(r.startTime).toLocaleString()} → {new Date(r.endTime).toLocaleString()}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{new Date(r.startTime).toLocaleString()} → {new Date(r.endTime).toLocaleString()}</p>
             </div>
             <span className="text-sm text-orange-600">{r.status}</span>
           </div>
