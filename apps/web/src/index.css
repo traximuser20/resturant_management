@@ -5,6 +5,12 @@
 /* ============================================================
    Design tokens — glassmorphism + gradient system
    ============================================================ */
+@property --gpos {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
 :root {
   --color-primary: #4f46e5;
   --color-primary-dark: #4338ca;
@@ -18,10 +24,16 @@
   --glass-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
   --glass-shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.18);
-  --glass-blur: saturate(180%) blur(20px);
+  --glass-blur: saturate(180%) blur(12px);
   --glass-input: rgba(255, 255, 255, 0.9);
 
   /* Ambient aurora blobs */
+@property --gpos {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
   --aurora-a: rgba(99, 102, 241, 0.1);
   --aurora-b: rgba(56, 189, 248, 0.09);
   --aurora-c: rgba(168, 85, 247, 0.08);
@@ -217,10 +229,11 @@ body::before {
   .gradient-text {
     background-image: linear-gradient(135deg, #6366f1 0%, #a855f7 45%, #38bdf8 100%);
     background-size: 200% auto;
+    background-position: var(--gpos) 50%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gradient-pan 6s ease-in-out infinite;
+    animation: gradient-pan 8s ease-in-out infinite;
   }
 
   .gradient-border {
@@ -303,8 +316,7 @@ body::before {
   50% { opacity: 0.6; }
 }
 @keyframes gradient-pan {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+  to { --gpos: 100%; }
 }
 @keyframes aurora-drift {
   0% { transform: translate3d(0, 0, 0) scale(1); }
@@ -370,6 +382,7 @@ body::before {
 /* Slowly panning gradient headings (composes with the fade-in on page titles) */
 .bg-clip-text.text-transparent {
   background-size: 200% auto;
+  background-position: var(--gpos) 50%;
   animation: gradient-pan 8s ease-in-out infinite;
 }
 .animate-fade-in.bg-clip-text.text-transparent {
