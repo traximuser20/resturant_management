@@ -1,6 +1,9 @@
-plan.md
-AGENTS.md
-skills.md
-restaurant-management-prompt.md
-
-.claude/logs
+node_modules
+dist
+.env
+*.log
+.DS_Store
+apps/api/dist
+apps/web/dist
+apps/api/.env
+EOF
