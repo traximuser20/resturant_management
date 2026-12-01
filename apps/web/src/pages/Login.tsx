@@ -6,9 +6,9 @@ import { setAuth as setAuthAction } from '../store/authSlice';
 import type { AppDispatch } from '../store';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [restaurantId, setRestaurantId] = useState('');
+  const [email, setEmail] = useState(import.meta.env.VITE_DEMO_EMAIL || 'admin@demo.com');
+  const [password, setPassword] = useState(import.meta.env.VITE_DEMO_PASSWORD || 'admin123');
+  const [restaurantId, setRestaurantId] = useState(import.meta.env.VITE_DEMO_RESTAURANT_ID || '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
