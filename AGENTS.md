@@ -34,7 +34,8 @@ Infra:
 - GitHub Actions: `ci.yml` (api: install→prisma generate→lint→build→unit→migrate→e2e w/ Postgres service; web: install→lint→build), `cd.yml` (push to `master`: build+push API image to GHCR, deploy web to Vercel)
 - Nginx reverse proxy (`nginx.conf`, proxies `/api/`→api, `/`→web, WS upgrade headers)
 - Redis is provisioned in compose but **unused by app code** (no BullMQ/queues yet)
-- Web deploys to Vercel (production) from the CD workflow; API deploys as a Docker image
+- Web deploys to Vercel (production) from the CD workflow → **live: <https://resturant-management-two.vercel.app/>**;
+  API deploys as a Docker image
 
 Quality (ACTUAL tooling — verified, differs from the original spec):
 - **oxlint** per app (`npm run lint --prefix apps/api|web`; **0 errors** — only warnings remain)

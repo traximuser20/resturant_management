@@ -30,6 +30,8 @@ The API must be running at `http://localhost:3000/api` (see [`../api`](../api/RE
 `src/lib/api.ts` calls it directly (`VITE_API_URL` overrides, CORS allows the dev origin) —
 there is no Vite proxy.
 
+**Live deployment:** 🌐 <https://resturant-management-two.vercel.app/> (Vercel production, CD-managed).
+
 ## Scripts
 
 | Command | What it does |

@@ -7,6 +7,8 @@
 
 <sub>NestJS · React · PostgreSQL · Prisma · Socket.IO · Docker</sub>
 
+<sub>🌐 Live: <a href="https://resturant-management-two.vercel.app/">https://resturant-management-two.vercel.app</a></sub>
+
 <br/>
 
 [![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
@@ -285,6 +287,7 @@ spec features (payments, exports, QR, notification delivery, uploads, background
 
 ## 🚀 Deployment (Vercel + GitHub Actions)
 
+- **Live web app:** 🌐 <https://resturant-management-two.vercel.app/>
 - **Web** is deployed to **Vercel** (production) by the CD workflow on every push to `master`.
   - Vercel project: framework **Vite**, **Root Directory: `apps/web`**, build `vite build`, output `dist`
     (SPA rewrites in [`apps/web/vercel.json`](apps/web/vercel.json)).

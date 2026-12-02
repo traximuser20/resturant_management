@@ -35,6 +35,8 @@ from the Vercel deployment.
 
 ## 1. Web — Vercel
 
+**Live URL:** <https://resturant-management-two.vercel.app/>
+
 The Vercel project must be configured with:
 
 - **Framework Preset:** Vite

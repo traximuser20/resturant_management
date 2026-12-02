@@ -34,6 +34,8 @@ Root cause: an empty `VERCEL_TOKEN` repository secret meant the CLI had no auth 
 
 - `cd.yml` deploy-web job: `vercel pull --yes --environment=production` →
   `vercel build --prod` → `vercel deploy --prebuilt --prod` all succeed with the secrets above set.
+- **Live deployment verified:** production URL <https://resturant-management-two.vercel.app/>
+  serves the built SPA (HTTP 200, assets OK) — CD run `46901320361` rerun: **success**.
 - Build output correctly resolves to `apps/web` (`vite build`, output `dist`).
 - CI (`ci.yml`) and CD (`cd.yml`) are both green on `master`; the API image builds in GHCR
   (`ghcr.io/<owner>/<repo>-api`).

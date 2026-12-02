@@ -3,6 +3,8 @@
 ## Project Identity
 A production-ready restaurant management system with real-time order management, multi-tenant architecture, and comprehensive role-based access control. Built with NestJS backend and React frontend for professional restaurant operations.
 
+**Live web app:** <https://resturant-management-two.vercel.app/> (Vercel, deployed by CD on push to `master`).
+
 ## Tech Stack
 | Layer | Technology | Version |
 |-------|-----------|---------|
