@@ -36,6 +36,7 @@ import { HealthModule } from './modules/health/health.module';
     CrmModule,
     NotificationsModule,
     HealthModule,
+    AppController,
   ],
 })
 export class AppModule {}
