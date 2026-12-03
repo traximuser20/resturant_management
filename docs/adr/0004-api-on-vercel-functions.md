@@ -42,6 +42,11 @@ Two problems surfaced while deploying `apps/api` as a Vercel Function:
   query engine matches both the Vercel runtime and local/container builds.
 - The API is its own Vercel project (`resturant-management-api`, root `apps/api`, framework
   `nestjs`), linked to GitHub; the web project stays root `apps/web`.
+- npm workspaces are the only package manager (`package-lock.json`). The leftover
+  `pnpm-lock.yaml` / `pnpm-workspace.yaml` were removed: with both lockfiles present Vercel
+  installed the API with pnpm, whose dependency layout resolved `helmet` to different type
+  declarations than the npm tree CI and Docker use, and the build failed with
+  `TS2349: This expression is not callable` on `helmet()`.
 
 ## Consequences
 
