@@ -21,7 +21,8 @@ Backend (`apps/api`):
 - REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
 - JWT auth (access + refresh), RBAC guards, Swagger/OpenAPI
 - Redis (ioredis installed; **unused by app code** — no cache/queues yet), BullMQ (**not installed**)
-- pino structured logging, health checks (**no Prometheus metrics**)
+- pino structured logging via `pino-http` middleware, health checks (**no Prometheus metrics**)
+- Rate limiting via `express-rate-limit` middleware (100 req/min per IP)
 
 Frontend (`apps/web`):
 - React 19 + TypeScript, Vite, TailwindCSS (plain components — no shadcn/ui installed)
@@ -182,7 +183,7 @@ restaurant-management/
 
 ## Security Baseline
 
-- Helmet, CORS allowlist, rate limiting (ThrottlerModule), validation pipes.
+- Helmet, CORS allowlist, rate limiting (`express-rate-limit`), validation pipes.
 - JWT in httpOnly cookies or Authorization header; refresh token rotation.
 - Passwords hashed (bcrypt/argon2).
 - RLS policies on tenant-scoped tables where Prisma raw queries are used.

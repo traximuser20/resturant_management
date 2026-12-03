@@ -47,6 +47,12 @@ Two problems surfaced while deploying `apps/api` as a Vercel Function:
   installed the API with pnpm, whose dependency layout resolved `helmet` to different type
   declarations than the npm tree CI and Docker use, and the build failed with
   `TS2349: This expression is not callable` on `helmet()`.
+- Two CommonJS Nest packages were dropped because they `require()` `@nestjs/common`, which is
+  ESM and cannot be `require()`d by Vercel's loader:
+  `@nestjs/throttler` (replaced by `express-rate-limit` middleware in `main.ts`; the old
+  `ThrottlerModule.forRoot()` was never bound to a guard, so it enforced nothing) and
+  `nestjs-pino` (replaced by `pino-http` middleware, which is where the structured request
+  logs now come from).
 
 ## Consequences
 

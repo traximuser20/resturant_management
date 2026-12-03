@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import type { RequestHandler } from 'express';
 import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import { pinoHttp } from 'pino-http';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
@@ -14,7 +16,12 @@ const helmetMiddleware = helmet as unknown as (options?: Record<string, unknown>
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Vercel terminates TLS in front of the function, so the client IP arrives in
+  // the first X-Forwarded-For hop.
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  app.use(pinoHttp());
   app.use(helmetMiddleware());
+  app.use(rateLimit({ windowMs: 60_000, limit: 100, standardHeaders: 'draft-7', legacyHeaders: false }));
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }));
   app.useGlobalFilters(new AllExceptionsFilter());
