@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { MenuService } from './menu.service';
-import { MenuController } from './menu.controller';
-import { PrismaModule } from '../../prisma/prisma.module';
-import { AuthModule } from '../auth/auth.module';
+import { MenuService } from './menu.service.js';
+import { MenuController } from './menu.controller.js';
+import { PrismaModule } from '../../prisma/prisma.module.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
   imports: [PrismaModule, AuthModule],

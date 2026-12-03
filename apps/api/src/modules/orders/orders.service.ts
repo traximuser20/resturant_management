@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
-import { OrdersGateway } from './orders.gateway';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { OrdersGateway } from './orders.gateway.js';
 
 @Injectable()
 export class OrdersService {

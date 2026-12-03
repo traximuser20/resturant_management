@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
-import { CrmService } from './crm.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CrmService } from './crm.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('crm')

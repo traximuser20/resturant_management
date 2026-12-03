@@ -16,7 +16,9 @@ frontend, real-time orders/KDS over WebSocket, PostgreSQL, Docker/CI/CD.
 ## Tech Stack
 
 Backend (`apps/api`):
-- NestJS (TypeScript), REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
+- NestJS (TypeScript) — **ES module package**: `"type": "module"`, `module`/`moduleResolution:
+  nodenext`, every relative import ends in `.js` (NestJS 12 is ESM-only)
+- REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
 - JWT auth (access + refresh), RBAC guards, Swagger/OpenAPI
 - Redis (ioredis installed; **unused by app code** — no cache/queues yet), BullMQ (**not installed**)
 - pino structured logging, health checks (**no Prometheus metrics**)
@@ -35,7 +37,9 @@ Infra:
 - Nginx reverse proxy (`nginx.conf`, proxies `/api/`→api, `/`→web, WS upgrade headers)
 - Redis is provisioned in compose but **unused by app code** (no BullMQ/queues yet)
 - Web deploys to Vercel (production) from the CD workflow → **live: <https://resturant-management-two.vercel.app/>**;
-  API deploys as a Docker image
+  API deploys to its own Vercel project (`resturant-management-api`, root `apps/api`) from Git,
+  with Neon Postgres injected by the Vercel Marketplace integration. The GHCR image is still
+  built by CD for container hosts.
 
 Quality (ACTUAL tooling — verified, differs from the original spec):
 - **oxlint** per app (`npm run lint --prefix apps/api|web`; **0 errors** — only warnings remain)
@@ -113,7 +117,7 @@ cd apps/api && npx prisma migrate dev && npx prisma db seed
 docker compose up -d                     # dev only; docker-compose.prod.yml does not exist
 ```
 
-## Current Status (verified 2026-12-01 — trust this over `plan.md`'s `[x]` marks)
+## Current Status (verified 2026-12-03 — trust this over `plan.md`'s `[x]` marks)
 
 - ✅ All 12 modules exist end-to-end (Prisma model → service → controller → DTO → screen), builds pass.
 - ✅ Auth (JWT + refresh rotation + `RolesGuard` RBAC), `restaurantId` tenancy, money-in-cents, realtime orders via Socket.IO.
@@ -121,10 +125,15 @@ docker compose up -d                     # dev only; docker-compose.prod.yml doe
 - ✅ Tests: api unit (1 scaffold) + e2e (app) green locally with Postgres; root `lint` and `test:e2e` scripts now work via workspaces.
 - ✅ CI (`.github/workflows/ci.yml`): api job (install → prisma generate → lint → build → unit → migrate → e2e w/ Postgres 16 service), web job (install → lint → build).
 - ✅ CD (`.github/workflows/cd.yml`): on push to `master` — builds & pushes `Dockerfile.api` to GHCR, deploys web to Vercel (Vercel CLI: pull → build --prod → deploy --prebuilt --prod).
+- ✅ **API is live on Vercel Functions** at `https://resturant-management-api.vercel.app/api` (project
+  `resturant-management-api`, root `apps/api`, framework pinned to NestJS), backed by Neon Postgres
+  from the Vercel Marketplace. Web `VITE_API_URL` points at it. See ADR-0004 for the ESM migration.
 - ❌ Not built: Stripe, PDF receipts, CSV export, QR ordering, S3 uploads, Redis/BullMQ usage,
   email/SMS delivery (notifications are DB rows only), audit-log writes beyond login.
 - ⚠️ Web bundle: 901 kB single chunk (needs route-level code splitting).
 - ⚠️ Reports aggregate over unbounded `findMany`; only the orders list is paginated.
+- ⚠️ Socket.IO on serverless has no sticky sessions; orders/KDS have no polling fallback, so the
+  container image remains the better home for realtime-heavy use.
 
 ## Project Structure (target)
 
