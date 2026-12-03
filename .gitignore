@@ -9,3 +9,6 @@ apps/web/dist
 apps/api/.env
 apps/web/.env
 .claude/
+.env*
+!.env.example
+!**/.env.example
