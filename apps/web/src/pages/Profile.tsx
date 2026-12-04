@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../lib/api';
+import { useToast } from '../lib/toast';
+
+export default function Profile() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [restaurantId, setRestaurantId] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get('/users/me')
+      .then((res) => {
+        if (cancelled) return;
+        const p = res.data;
+        setFirstName(p.firstName || '');
+        setLastName(p.lastName || '');
+        setEmail(p.email || '');
+        setRestaurantId(p.restaurantId || '');
+        setAvatarUrl(p.avatarUrl || '');
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        setError(err?.response?.data?.message || 'Could not load profile');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => setAvatarUrl(String(reader.result));
+    reader.readAsDataURL(f);
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      const res = await api.patch('/users/me', { firstName, lastName, email, restaurantId, avatarUrl });
+      const user = res.data;
+      void user;
+      toast.success('Profile updated', 'Your changes were saved.');
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Profile update failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const initials = `${firstName?.[0] || '?'}${lastName?.[0] || '?'}`;
+  const displayAvatar = avatarUrl || '';
+
+  return (
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-100 via-amber-50 to-indigo-200 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950 py-10">
+      {/* animated aurora blobs */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-400/40 dark:bg-indigo-500/25 rounded-full blur-3xl animate-float pointer-events-none" />
+      <div className="absolute -bottom-32 -right-24 w-96 h-96 bg-fuchsia-400/30 dark:bg-fuchsia-500/20 rounded-full blur-3xl animate-float-delayed pointer-events-none" />
+      <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-sky-400/25 dark:bg-sky-500/15 rounded-full blur-3xl animate-glow-breathe pointer-events-none" />
+
+      <div className="relative w-full max-w-md px-6 animate-slide-up">
+        <div className="text-center mb-8">
+          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl" />
+          <h1 className="text-4xl font-extrabold tracking-tight gradient-text">Your profile</h1>
+          <p className="text-gray-500 dark:text-slate-400 mt-2">Manage your account details</p>
+        </div>
+
+        <form onSubmit={save} className="glass-strong p-8 space-y-4">
+          {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
+
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/70 dark:border-slate-700 shadow-xl bg-gradient-to-br from-indigo-400 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white animate-float">
+              {displayAvatar ? (
+                <img src={displayAvatar} alt="avatar" className="w-full h-full object-cover" />
+              ) : (
+                <span>{initials}</span>
+              )}
+            </div>
+            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">
+              Profile image
+              <input className="block w-full mt-1 text-xs" type="file" accept="image/*" onChange={onFile} />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">First name</span>
+              <input className="input w-full mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+            </label>
+            <label className="block">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Last name</span>
+              <input className="input w-full mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+            </label>
+          </div>
+
+          <label className="block">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Email</span>
+            <input className="input w-full mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Restaurant ID</span>
+            <input className="input w-full mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
+          </label>
+
+          <button disabled={saving} className="btn-primary w-full disabled:opacity-50">
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
+
+          <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
+            <button type="button" onClick={() => navigate('/login')} className="text-indigo-500 hover:underline">Back to sign in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}

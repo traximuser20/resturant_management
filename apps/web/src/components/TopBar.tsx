@@ -9,7 +9,7 @@ import { useState, useRef, useEffect } from 'react';
 const TITLES: Record<string, string> = {
   dashboard: 'dashboard', orders: 'orders', kds: 'kds', menu: 'menu', tables: 'tables',
   reservations: 'reservations', inventory: 'inventory', billing: 'billing', staff: 'staff',
-  crm: 'crm', reports: 'reports',
+  crm: 'crm', reports: 'reports', profile: 'profile',
 };
 
 export default function TopBar() {
@@ -129,6 +129,7 @@ export default function TopBar() {
                 <p className="text-sm font-semibold">{user?.firstName} {user?.lastName}</p>
                 <p className="text-[11px] text-slate-400">{user?.role}</p>
               </div>
+              <button onClick={() => go('/profile')} className="w-full text-left px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-slate-700 transition">👤 {t('profile')}</button>
               <button onClick={() => go('/reports')} className="w-full text-left px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-slate-700 transition">📈 {t('reports')}</button>
               <button onClick={() => go('/staff')} className="w-full text-left px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-slate-700 transition">👥 {t('staff')}</button>
               <button onClick={() => { dispatch(logoutAction()); navigate('/login'); }}

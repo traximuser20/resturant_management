@@ -4,13 +4,13 @@ const dict: Record<string, Record<string, string>> = {
   en: {
     dashboard: 'Dashboard', orders: 'Orders', kds: 'Kitchen (KDS)', menu: 'Menu',
     tables: 'Tables', reservations: 'Reservations', inventory: 'Inventory',
-    billing: 'Billing', staff: 'Staff', crm: 'Customers', reports: 'Reports',
+    billing: 'Billing', staff: 'Staff', crm: 'Customers', reports: 'Reports', profile: 'Profile',
     login: 'Login', logout: 'Logout',
   },
   es: {
     dashboard: 'Panel', orders: 'Pedidos', kds: 'Cocina (KDS)', menu: 'Menú',
     tables: 'Mesas', reservations: 'Reservas', inventory: 'Inventario',
-    billing: 'Facturación', staff: 'Personal', crm: 'Clientes', reports: 'Reportes',
+    billing: 'Facturación', staff: 'Personal', crm: 'Clientes', reports: 'Reportes', profile: 'Perfil',
     login: 'Entrar', logout: 'Salir',
   },
 };
