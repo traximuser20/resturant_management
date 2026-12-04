@@ -125,6 +125,7 @@ export default function Profile() {
   };
 
   const initials = `${firstName?.[0] || '?'}${lastName?.[0] || '?'}`;
+  const fullName = `${firstName || ''} ${lastName || ''}`.trim() || 'Staff member';
   const displayAvatar = avatarUrl || '';
 
   return (
@@ -134,36 +135,38 @@ export default function Profile() {
       <div className="absolute -bottom-32 -right-24 w-96 h-96 bg-fuchsia-400/30 dark:bg-fuchsia-500/20 rounded-full blur-3xl animate-float-delayed pointer-events-none" />
       <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-sky-400/25 dark:bg-sky-500/15 rounded-full blur-3xl animate-glow-breathe pointer-events-none" />
 
-      <div className="relative w-full max-w-md px-6 animate-slide-up">
-        <div className="text-center mb-8">
-          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl" />
-          <h1 className="text-4xl font-extrabold tracking-tight gradient-text">Your profile</h1>
-          <p className="text-gray-500 dark:text-slate-400 mt-2">Manage your account details</p>
-        </div>
-
-        <form onSubmit={save} className="glass-strong rounded-3xl p-8 space-y-6 relative overflow-hidden border border-white/60 dark:border-white/10">
+      <div className="relative w-full max-w-2xl px-6 animate-slide-up">
+        <form onSubmit={save} className="glass-strong rounded-3xl overflow-hidden border border-white/60 dark:border-white/10">
           {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
 
-          <div className="flex flex-col items-center gap-3">
+          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-indigo-700 dark:from-indigo-700 dark:via-fuchsia-800 dark:to-indigo-900 px-8 py-10 sm:px-10 text-center">
+            <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
             <div className="relative">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-400 via-fuchsia-500 to-sky-400 animate-glow-breathe" />
-              <div className="relative w-28 h-28 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white animate-float">
-                {displayAvatar ? (
-                  <img src={displayAvatar} alt="avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <span>{initials}</span>
-                )}
+              <div className="relative mx-auto w-28 h-28">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-400 via-fuchsia-500 to-sky-400 animate-glow-breathe" />
+                <div className="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white animate-float">
+                  {displayAvatar ? (
+                    <img src={displayAvatar} alt="avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <span>{initials}</span>
+                  )}
+                </div>
               </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
+                Active
+              </span>
+              <p className="mt-4 text-white/80 text-sm font-medium">Signed in as</p>
+              <p className="text-white text-lg font-bold">{fullName}</p>
+              <label className="block mt-5">
+                <span className="text-white/80 text-xs font-medium">Change photo</span>
+                <input className="mt-1 block w-full text-xs" type="file" accept="image/*" onChange={onFile} />
+              </label>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
-              Active
-            </span>
-            <label className="text-xs font-medium text-gray-500 dark:text-slate-400">
-              Profile image
-              <input className="block w-full mt-1 text-xs" type="file" accept="image/*" onChange={onFile} />
-            </label>
           </div>
+
+          <div className="p-8 sm:p-10 space-y-6">
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
@@ -202,6 +205,7 @@ export default function Profile() {
           <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
             <button type="button" onClick={() => navigate('/login')} className="text-indigo-500 hover:underline">Back to sign in</button>
           </p>
+          </div>
         </form>
 
         {verifyOpen && (
