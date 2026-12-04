@@ -15,6 +15,10 @@ export default function Profile() {
   const [pwCurrent, setPwCurrent] = useState('');
   const [pwNew, setPwNew] = useState('');
   const [pwConfirm, setPwConfirm] = useState('');
+  const [pwOld, setPwOld] = useState('');
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [verifyValue, setVerifyValue] = useState('');
+  const [verifyError, setVerifyError] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -48,34 +52,43 @@ export default function Profile() {
     reader.readAsDataURL(f);
   };
 
-  const changePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (pwNew.length < 6) {
-      setError('New password must be at least 6 characters.');
-      return;
-    }
-    if (pwNew !== pwConfirm) {
-      setError('New passwords do not match.');
-      return;
-    }
-    setSaving(true);
-    try {
-      await api.patch('/users/me/password', { currentPassword: pwCurrent, newPassword: pwNew });
-      toast.success('Password updated', 'Your new password is active immediately.');
-      setPwCurrent('');
-      setPwNew('');
-      setPwConfirm('');
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Password update failed');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    const hasPw = Boolean(pwCurrent || pwNew || pwConfirm);
+
+    // Password fields filled -> password update path (single "Save Changes" button).
+    if (hasPw) {
+      setError('');
+      if (pwNew.length < 6) {
+        setError('New password must be at least 6 characters.');
+        return;
+      }
+      if (pwNew !== pwConfirm) {
+        setError('New passwords do not match.');
+        return;
+      }
+      const old = pwCurrent;
+      setPwOld(old);
+      setSaving(true);
+      try {
+        const res = await api.patch('/users/me/password', { currentPassword: old, newPassword: pwNew });
+        if (res.data?.ok) {
+          // Password already updated server-side -> ask for verification via popup.
+          setVerifyOpen(true);
+          setVerifyValue('');
+          setVerifyError('');
+        } else {
+          setError('Password update failed');
+        }
+      } catch (err: any) {
+        setError(err?.response?.data?.message || 'Password update failed');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    // No password fields -> plain profile save.
     setSaving(true);
     try {
       const res = await api.patch('/users/me', { firstName, lastName, email, restaurantId, avatarUrl });
@@ -87,6 +100,28 @@ export default function Profile() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const submitVerify = async () => {
+    if (verifyValue !== pwNew) {
+      // Verify mismatch -> keep the old password.
+      setVerifyError('Incorrect password — the old password remains in use.');
+      try {
+        await api.patch('/users/me/password', { currentPassword: pwNew, newPassword: pwOld });
+      } catch {
+        /* keep old password */
+      }
+      setVerifyOpen(false);
+      setVerifyValue('');
+      return;
+    }
+    setVerifyOpen(false);
+    setVerifyValue('');
+    toast.success('Password updated', 'Your new password is active immediately.');
+    setPwCurrent('');
+    setPwNew('');
+    setPwConfirm('');
+    setPwOld('');
   };
 
   const initials = `${firstName?.[0] || '?'}${lastName?.[0] || '?'}`;
@@ -144,8 +179,17 @@ export default function Profile() {
             <TextInput icon="store" className="mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
           </label>
 
+          <div className="pt-6 border-t border-white/50 dark:border-slate-700 space-y-4">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Change password</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <TextInput icon="lock" togglePassword className="mt-1 sm:col-span-2" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
+              <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
+              <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
+            </div>
+          </div>
+
           <button disabled={saving} className="btn-primary w-full disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? 'Saving…' : 'Save Changes'}
           </button>
 
           <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
@@ -153,15 +197,28 @@ export default function Profile() {
           </p>
         </form>
 
-        <form onSubmit={changePassword} className="mt-6 pt-6 border-t border-white/50 dark:border-slate-700 space-y-4">
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Change password</p>
-          <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
-            <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
+        {verifyOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-6">
+            <div className="glass-strong w-full max-w-sm p-6 space-y-4 animate-slide-up">
+              <div>
+                <h2 className="text-xl font-bold">Verify password</h2>
+                <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Confirm your new password to finish the update.</p>
+              </div>
+              {verifyError && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{verifyError}</div>}
+              <TextInput
+                icon="lock"
+                togglePassword
+                type="password"
+                placeholder="Verify Password"
+                value={verifyValue}
+                onChange={(e) => setVerifyValue(e.target.value)}
+                autoComplete="new-password"
+              />
+              <button disabled={saving} onClick={submitVerify} className="btn-primary w-full disabled:opacity-50">Verify &amp; Update</button>
+              <button type="button" onClick={() => setVerifyOpen(false)} className="btn-secondary w-full disabled:opacity-50">Cancel</button>
+            </div>
           </div>
-          <button disabled={saving} className="btn-secondary w-full disabled:opacity-50">Update password</button>
-        </form>
+        )}
       </div>
     </div>
   );

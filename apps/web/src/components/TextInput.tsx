@@ -37,7 +37,7 @@ const PATHS: Record<IconName, ReactElement> = {
 
 function Icon({ name }: { name: IconName }) {
   return (
-    <svg className="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name]}
     </svg>
   );
@@ -78,7 +78,7 @@ export default function TextInput({ icon, type, className, ...rest }: Props) {
         <button
           type="button"
           onClick={() => setShow((v) => !v)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label={show ? 'Hide password' : 'Show password'}
           aria-pressed={show}
         >
