@@ -159,9 +159,15 @@ export default function Profile() {
               </span>
               <p className="mt-4 text-white/80 text-sm font-medium">Signed in as</p>
               <p className="text-white text-lg font-bold">{fullName}</p>
-              <label className="block mt-5">
-                <span className="text-white/80 text-xs font-medium">Change photo</span>
-                <input className="mt-1 block w-full text-xs" type="file" accept="image/*" onChange={onFile} />
+              <label className="mt-5 block">
+                <div className="relative h-32 rounded-2xl border-2 border-dashed border-white/40 bg-white/10 hover:bg-white/20 transition flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
+                  <input className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" accept="image/*" onChange={onFile} />
+                  <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </span>
+                  <span className="text-white text-xs font-semibold">Click to upload photo</span>
+                  <span className="text-white/60 text-[11px]">PNG or JPG</span>
+                </div>
               </label>
             </div>
           </div>
@@ -189,8 +195,13 @@ export default function Profile() {
             <TextInput icon="store" className="mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
           </label>
 
-          <div className="pt-6 border-t border-white/50 dark:border-slate-700 space-y-4">
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Change password</p>
+          <div className="pt-6 rounded-2xl border border-white/60 dark:border-white/10 bg-white/40 dark:bg-white/5 p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <p className="text-sm font-semibold">Change password</p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <TextInput icon="lock" togglePassword className="mt-1 sm:col-span-2" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
               <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
