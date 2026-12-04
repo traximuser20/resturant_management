@@ -9,7 +9,7 @@ import { useToast } from '../lib/toast';
 export default function Register() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [restaurantId, setRestaurantId] = useState(import.meta.env.VITE_DEMO_RESTAURANT_ID || '');
+  const [restaurantId, setRestaurantId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');

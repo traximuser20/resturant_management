@@ -70,9 +70,11 @@ assets are served correctly while client-side routes fall back to `index.html`.
 | --- | --- | --- |
 | `VITE_API_URL` | Production | Base URL of the deployed API, e.g. `https://<api-host>/api`. Used by the axios client and WebSocket. |
 | `VITE_API_URL` | Preview | Same, or a preview API URL. |
-| `VITE_DEMO_RESTAURANT_ID` | Production | Demo restaurant ID (`cmx7o2jv40000iod3fcrage0b`, the id created by `prisma db seed`). |
-| `VITE_DEMO_EMAIL` | Production | Demo login email. |
-| `VITE_DEMO_PASSWORD` | Production | Demo login password. |
+
+The login form never prefills credentials: email, password and Restaurant ID start
+empty, and there are no `VITE_DEMO_*` variables (remove any you still have — Vite only
+exposes `VITE_`-prefixed names, so plain `DEMO_EMAIL` / `DEMO_PASSWORD` were never read
+by the app anyway). Sign in with an account from `prisma db seed`, or register one.
 
 Without `VITE_API_URL` the app defaults to `http://localhost:3000/api` (dev default) and will be
 unusable in production.
