@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import api from '../lib/api';
 import { setAuth as setAuthAction } from '../store/authSlice';
 import type { AppDispatch } from '../store';
+import TextInput from '../components/TextInput';
 
 export default function Login() {
   // No credentials are prefilled: the fields start empty on purpose. The only
@@ -51,32 +52,9 @@ export default function Login() {
         </div>
         <form onSubmit={submit} className="glass-strong p-8 space-y-4">
           {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
-          <input
-            className="input w-full"
-            placeholder="Restaurant ID"
-            value={restaurantId}
-            onChange={(e) => setRestaurantId(e.target.value)}
-            autoComplete="off"
-            required
-          />
-          <input
-            className="input w-full"
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            required
-          />
-          <input
-            className="input w-full"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
+          <TextInput icon="store" placeholder="Restaurant ID" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} autoComplete="off" required />
+          <TextInput icon="mail" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+          <TextInput icon="lock" togglePassword type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
           <button disabled={loading} className="btn-primary w-full disabled:opacity-50">
             {loading ? 'Signing in…' : 'Sign In'}
           </button>

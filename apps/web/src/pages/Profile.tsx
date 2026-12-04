@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useToast } from '../lib/toast';
+import TextInput from '../components/TextInput';
 
 export default function Profile() {
   const [firstName, setFirstName] = useState('');
@@ -125,22 +126,22 @@ export default function Profile() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">First name</span>
-              <input className="input w-full mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+              <TextInput icon="user" className="mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
             </label>
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Last name</span>
-              <input className="input w-full mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+              <TextInput icon="user" className="mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
             </label>
           </div>
 
           <label className="block">
             <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Email</span>
-            <input className="input w-full mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <TextInput icon="mail" className="mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
 
           <label className="block">
             <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Restaurant ID</span>
-            <input className="input w-full mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
+            <TextInput icon="store" className="mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
           </label>
 
           <button disabled={saving} className="btn-primary w-full disabled:opacity-50">
@@ -154,10 +155,10 @@ export default function Profile() {
 
         <form onSubmit={changePassword} className="mt-6 pt-6 border-t border-white/50 dark:border-slate-700 space-y-4">
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Change password</p>
-          <input className="input w-full" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
+          <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input className="input w-full" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
-            <input className="input w-full" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
+            <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
+            <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
           </div>
           <button disabled={saving} className="btn-secondary w-full disabled:opacity-50">Update password</button>
         </form>

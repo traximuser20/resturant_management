@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useToast } from '../lib/toast';
+import TextInput from '../components/TextInput';
 
 type Tab = 'restaurant-id' | 'email' | 'password';
 
@@ -162,7 +163,8 @@ export default function Forgot() {
           {/* ---------------- forgot restaurant id ---------------- */}
           {tab === 'restaurant-id' && (
             <form onSubmit={findRestaurants} className="space-y-4">
-              <input
+              <TextInput
+                icon="mail"
                 className="input w-full"
                 type="email"
                 placeholder="Email"
@@ -215,7 +217,8 @@ export default function Forgot() {
           {/* ---------------- forgot email ---------------- */}
           {tab === 'email' && (
             <form onSubmit={findEmails} className="space-y-4">
-              <input
+              <TextInput
+                icon="store"
                 className="input w-full"
                 placeholder="Restaurant ID"
                 value={emRestaurantId}
@@ -223,14 +226,16 @@ export default function Forgot() {
                 required
               />
               <div className={inputRow}>
-                <input
+                <TextInput
+                  icon="user"
                   className="input w-full"
                   placeholder="First Name"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   required
                 />
-                <input
+                <TextInput
+                  icon="user"
                   className="input w-full"
                   placeholder="Last Name"
                   value={lastName}
@@ -278,14 +283,16 @@ export default function Forgot() {
                 </div>
               ) : !tokenInfo ? (
                 <form onSubmit={requestCode} className="space-y-4">
-                  <input
+                  <TextInput
+                    icon="store"
                     className="input w-full"
                     placeholder="Restaurant ID"
                     value={pwRestaurantId}
                     onChange={(e) => setPwRestaurantId(e.target.value)}
                     required
                   />
-                  <input
+                  <TextInput
+                    icon="mail"
                     className="input w-full"
                     type="email"
                     placeholder="Email"
@@ -320,16 +327,16 @@ export default function Forgot() {
                     </p>
                   </div>
 
-                  <input
-                    className="input w-full"
+                  <TextInput
                     placeholder="Paste reset code"
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
                     required
                   />
                   <div className={inputRow}>
-                    <input
-                      className="input w-full"
+                    <TextInput
+                      icon="lock"
+                      togglePassword
                       type="password"
                       placeholder="New Password"
                       value={newPassword}
@@ -338,8 +345,9 @@ export default function Forgot() {
                       minLength={6}
                       required
                     />
-                    <input
-                      className="input w-full"
+                    <TextInput
+                      icon="lock"
+                      togglePassword
                       type="password"
                       placeholder="Confirm Password"
                       value={confirmPassword}

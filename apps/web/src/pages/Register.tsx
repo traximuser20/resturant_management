@@ -5,6 +5,7 @@ import api from '../lib/api';
 import { setAuth as setAuthAction } from '../store/authSlice';
 import type { AppDispatch } from '../store';
 import { useToast } from '../lib/toast';
+import TextInput from '../components/TextInput';
 
 export default function Register() {
   const [firstName, setFirstName] = useState('');
@@ -69,7 +70,8 @@ export default function Register() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">First name</span>
-              <input
+              <TextInput
+                icon="user"
                 className="input w-full mt-1"
                 placeholder="First Name"
                 value={firstName}
@@ -80,7 +82,8 @@ export default function Register() {
             </label>
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Last name</span>
-              <input
+              <TextInput
+                icon="user"
                 className="input w-full mt-1"
                 placeholder="Last Name"
                 value={lastName}
@@ -91,27 +94,26 @@ export default function Register() {
             </label>
           </div>
 
-          <label className="block">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Restaurant ID</span>
-            <input
-              className="input w-full mt-1"
-              placeholder="Restaurant ID"
-              value={restaurantId}
-              onChange={(e) => setRestaurantId(e.target.value)}
-              required
-            />
-            <span className="text-[11px] text-gray-400 dark:text-slate-500">
-              Ask your manager, or{' '}
-              <Link to="/forgot" className="text-indigo-500 hover:underline">
-                recover it
-              </Link>
-              .
-            </span>
-          </label>
+          <TextInput
+            icon="store"
+            className="input w-full mt-1"
+            placeholder="Restaurant ID"
+            value={restaurantId}
+            onChange={(e) => setRestaurantId(e.target.value)}
+            required
+          />
+          <span className="text-[11px] text-gray-400 dark:text-slate-500">
+            Ask your manager, or{' '}
+            <Link to="/forgot" className="text-indigo-500 hover:underline">
+              recover it
+            </Link>
+            .
+          </span>
 
           <label className="block">
             <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Email</span>
-            <input
+            <TextInput
+              icon="mail"
               className="input w-full mt-1"
               type="email"
               placeholder="Email"
@@ -125,7 +127,9 @@ export default function Register() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Password</span>
-              <input
+              <TextInput
+                icon="lock"
+                togglePassword
                 className="input w-full mt-1"
                 type="password"
                 placeholder="Password"
@@ -138,7 +142,9 @@ export default function Register() {
             </label>
             <label className="block">
               <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Confirm password</span>
-              <input
+              <TextInput
+                icon="lock"
+                togglePassword
                 className="input w-full mt-1"
                 type="password"
                 placeholder="Confirm Password"
