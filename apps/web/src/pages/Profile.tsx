@@ -141,17 +141,24 @@ export default function Profile() {
           <p className="text-gray-500 dark:text-slate-400 mt-2">Manage your account details</p>
         </div>
 
-        <form onSubmit={save} className="glass-strong p-8 space-y-4">
+        <form onSubmit={save} className="glass-strong rounded-3xl p-8 space-y-6 relative overflow-hidden border border-white/60 dark:border-white/10">
           {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
 
           <div className="flex flex-col items-center gap-3">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-white/70 dark:border-slate-700 shadow-xl bg-gradient-to-br from-indigo-400 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white animate-float">
-              {displayAvatar ? (
-                <img src={displayAvatar} alt="avatar" className="w-full h-full object-cover" />
-              ) : (
-                <span>{initials}</span>
-              )}
+            <div className="relative">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-400 via-fuchsia-500 to-sky-400 animate-glow-breathe" />
+              <div className="relative w-28 h-28 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-2xl font-bold text-white animate-float">
+                {displayAvatar ? (
+                  <img src={displayAvatar} alt="avatar" className="w-full h-full object-cover" />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
             </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
+              Active
+            </span>
             <label className="text-xs font-medium text-gray-500 dark:text-slate-400">
               Profile image
               <input className="block w-full mt-1 text-xs" type="file" accept="image/*" onChange={onFile} />
@@ -188,7 +195,7 @@ export default function Profile() {
             </div>
           </div>
 
-          <button disabled={saving} className="btn-primary w-full disabled:opacity-50">
+          <button disabled={saving} className="btn-primary w-full py-3 text-base font-semibold rounded-2xl disabled:opacity-50">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
 
@@ -199,7 +206,7 @@ export default function Profile() {
 
         {verifyOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-6">
-            <div className="glass-strong w-full max-w-sm p-6 space-y-4 animate-slide-up">
+            <div className="glass-strong w-full max-w-sm p-6 space-y-4 rounded-3xl animate-pop">
               <div>
                 <h2 className="text-xl font-bold">Verify password</h2>
                 <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Confirm your new password to finish the update.</p>
