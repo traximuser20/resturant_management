@@ -39,10 +39,10 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot" element={<Forgot />} />
-          <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/" element={<Protected><Layout /></Protected>}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="profile" element={<Protected><Profile /></Protected>} />
             <Route path="menu" element={<MenuPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="kds" element={<KDSPage />} />
