@@ -5,13 +5,17 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-// Vercel's file tracer does not follow @nestjs/core's dynamic import() of these
-// two modules (it loads them via optionalRequire/loadAdapter). Without a static
-// import they are dropped from the function bundle, optionalRequire swallows the
-// failure, no gateway registers, engine.io never attaches, and /socket.io/
-// answers 404 in production while working locally.
+// Vercel's file tracer (@vercel/nft 1.10.0, pinned by @vercel/nestjs) cannot
+// resolve package exports of the shape "./*.js" — so the obvious
+// `import '@nestjs/websockets/socket-module.js'` is silently dropped from the
+// function bundle, optionalRequire swallows the failure at runtime, no gateway
+// registers, engine.io never attaches, and /socket.io/ answers 404 in
+// production while working locally. The extension-less specifier matches the
+// "./*" export instead and IS traced. (The static IoAdapter import pins
+// @nestjs/platform-socket.io for the same reason: loadAdapter() dynamic
+// imports it.)
 import { IoAdapter } from '@nestjs/platform-socket.io';
-import '@nestjs/websockets/socket-module.js';
+import '@nestjs/websockets/socket-module';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
