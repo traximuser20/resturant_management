@@ -5,6 +5,13 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+// Vercel's file tracer does not follow @nestjs/core's dynamic import() of these
+// two modules (it loads them via optionalRequire/loadAdapter). Without a static
+// import they are dropped from the function bundle, optionalRequire swallows the
+// failure, no gateway registers, engine.io never attaches, and /socket.io/
+// answers 404 in production while working locally.
+import { IoAdapter } from '@nestjs/platform-socket.io';
+import '@nestjs/websockets/socket-module.js';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
@@ -16,6 +23,9 @@ const helmetMiddleware = helmet as unknown as (options?: Record<string, unknown>
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Install the Socket.IO adapter explicitly: it forces the platform package
+  // into the module graph and skips @nestjs/core's dynamic loadAdapter().
+  app.useWebSocketAdapter(new IoAdapter(app));
   // Vercel terminates TLS in front of the function, so the client IP arrives in
   // the first X-Forwarded-For hop.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
