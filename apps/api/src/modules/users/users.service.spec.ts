@@ -1,6 +1,8 @@
 import { UsersService } from './users.service.js';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 
+const PASSWORD_HASH = bcrypt.hashSync('admin123', 10);
 const USER = {
   id: 'u1',
   restaurantId: 'r1',
@@ -8,12 +10,14 @@ const USER = {
   firstName: 'Ada',
   lastName: 'Lovelace',
   avatarUrl: null,
-  passwordHash: '$2b$10$abcdefghijklmnopqrstuvx',
+  passwordHash: PASSWORD_HASH,
 };
 
-function makePrisma(record: any = USER) {
+function makePrisma(_record: any = USER) {
   return {
     user: { findUnique: vi.fn(), update: vi.fn() },
+    auditLog: { create: vi.fn() },
+    refreshToken: { updateMany: vi.fn() },
   } as any;
 }
 
@@ -76,6 +80,37 @@ describe('UsersService', () => {
       await expect(
         service.updateMe({ userId: 'missing', restaurantId: 'r1', role: 'ADMIN' }, { firstName: 'X' }),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('changePassword', () => {
+    it('rejects a wrong current password', async () => {
+      prisma.user.findUnique.mockResolvedValue(USER);
+      await expect(
+        service.changePassword({ userId: USER.id, restaurantId: USER.restaurantId, role: 'ADMIN' }, {
+          currentPassword: 'wrong123',
+          newPassword: 'brandnew1',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('hashes the new password, revokes sessions and audits', async () => {
+      prisma.user.findUnique.mockResolvedValue(USER);
+      prisma.user.update.mockResolvedValue({ ...USER, passwordHash: 'newhash' });
+
+      const res = await service.changePassword({ userId: USER.id, restaurantId: USER.restaurantId, role: 'ADMIN' }, {
+        currentPassword: 'admin123',
+        newPassword: 'brandnew1',
+      });
+
+      expect(res).toEqual({ ok: true });
+      expect(prisma.user.update).toHaveBeenCalled();
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { userId: USER.id, revoked: false },
+        data: { revoked: true },
+      });
+      expect(prisma.auditLog.create.mock.calls[0][0].data.action).toBe('PASSWORD_CHANGED');
     });
   });
 });

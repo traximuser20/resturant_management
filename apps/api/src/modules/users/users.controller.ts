@@ -5,6 +5,7 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -27,6 +28,12 @@ export class UsersController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Update the current staff member profile' })
   updateMe(@Request() req: any, @Body() body: UpdateProfileDto) { return this.svc.updateMe(req.user, body); }
+
+  @Patch('me/password')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Change the current staff member password' })
+  changePassword(@Request() req: any, @Body() body: ChangePasswordDto) { return this.svc.changePassword(req.user, body); }
 
   @Get(':id')
   @Roles('ADMIN', 'MANAGER')

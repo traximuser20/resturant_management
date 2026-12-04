@@ -1,6 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -22,6 +24,22 @@ export class UsersService {
     if (!u) throw new NotFoundException();
     const { passwordHash: _pw, ...safe } = u;
     return safe;
+  }
+
+  /** Change the current staff member's password (verifies the current password, revokes sessions). */
+  async changePassword(user: any, dto: ChangePasswordDto) {
+    const u = await this.prisma.user.findUnique({ where: { id: user.userId } });
+    if (!u) throw new NotFoundException();
+    const ok = await bcrypt.compare(dto.currentPassword, u.passwordHash);
+    if (!ok) throw new BadRequestException('Current password is incorrect');
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({ where: { id: u.id }, data: { passwordHash } });
+    // Drop all sessions that may have been opened with the old password.
+    await this.prisma.refreshToken.updateMany({ where: { userId: u.id, revoked: false }, data: { revoked: true } });
+    await this.prisma.auditLog.create({
+      data: { restaurantId: u.restaurantId, userId: u.id, action: 'PASSWORD_CHANGED', entity: 'User', entityId: u.id },
+    });
+    return { ok: true };
   }
 
   async updateMe(user: any, dto: UpdateProfileDto) {

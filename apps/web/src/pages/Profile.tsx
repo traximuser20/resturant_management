@@ -11,6 +11,9 @@ export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState('');
+  const [pwNew, setPwNew] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -42,6 +45,31 @@ export default function Profile() {
     const reader = new FileReader();
     reader.onload = () => setAvatarUrl(String(reader.result));
     reader.readAsDataURL(f);
+  };
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (pwNew.length < 6) {
+      setError('New password must be at least 6 characters.');
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      setError('New passwords do not match.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await api.patch('/users/me/password', { currentPassword: pwCurrent, newPassword: pwNew });
+      toast.success('Password updated', 'Your new password is active immediately.');
+      setPwCurrent('');
+      setPwNew('');
+      setPwConfirm('');
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Password update failed');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const save = async (e: React.FormEvent) => {
@@ -122,6 +150,16 @@ export default function Profile() {
           <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
             <button type="button" onClick={() => navigate('/login')} className="text-indigo-500 hover:underline">Back to sign in</button>
           </p>
+        </form>
+
+        <form onSubmit={changePassword} className="mt-6 pt-6 border-t border-white/50 dark:border-slate-700 space-y-4">
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Change password</p>
+          <input className="input w-full" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input className="input w-full" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
+            <input className="input w-full" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
+          </div>
+          <button disabled={saving} className="btn-secondary w-full disabled:opacity-50">Update password</button>
         </form>
       </div>
     </div>
