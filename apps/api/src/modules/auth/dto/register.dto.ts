@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -17,6 +17,8 @@ export class RegisterDto {
   @IsString()
   restaurantId: string;
 
+  /** Optional: the API defaults new users to WAITER when omitted. */
+  @IsOptional()
   @IsString()
   role?: string;
 }

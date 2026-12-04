@@ -2,6 +2,10 @@ import { Controller, Post, Body, HttpCode, UseGuards, Request } from '@nestjs/co
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { ForgotRestaurantIdDto } from './dto/forgot-restaurant-id.dto.js';
+import { ForgotEmailDto } from './dto/forgot-email.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 
@@ -28,6 +32,34 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token' })
   refresh(@Body('refreshToken') refreshToken: string) {
     return this.auth.refresh(refreshToken);
+  }
+
+  @Post('forgot/restaurant-id')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Recover the restaurant ID(s) tied to an email address' })
+  forgotRestaurantId(@Body() dto: ForgotRestaurantIdDto) {
+    return this.auth.recoverRestaurantIds(dto.email);
+  }
+
+  @Post('forgot/email')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Recover the login email(s) of a restaurant staff member by name' })
+  forgotEmail(@Body() dto: ForgotEmailDto) {
+    return this.auth.recoverEmails(dto);
+  }
+
+  @Post('forgot/password')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Request a one-time password reset token' })
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.auth.requestPasswordReset(dto);
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Set a new password with a one-time reset token' })
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.auth.resetPassword(dto);
   }
 
   @Post('logout')

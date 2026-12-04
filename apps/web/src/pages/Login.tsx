@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import api from '../lib/api';
 import { setAuth as setAuthAction } from '../store/authSlice';
@@ -8,7 +8,12 @@ import type { AppDispatch } from '../store';
 export default function Login() {
   const [email, setEmail] = useState(import.meta.env.VITE_DEMO_EMAIL || 'admin@demo.com');
   const [password, setPassword] = useState(import.meta.env.VITE_DEMO_PASSWORD || 'admin123');
-  const [restaurantId, setRestaurantId] = useState(import.meta.env.VITE_DEMO_RESTAURANT_ID || 'cmx7o2jv40000iod3fcrage0b');
+  // A Restaurant ID recovered on /forgot lands here via sessionStorage.
+  const [restaurantId, setRestaurantId] = useState(
+    sessionStorage.getItem('recover:restaurantId') ||
+      import.meta.env.VITE_DEMO_RESTAURANT_ID ||
+      'cmx7o2jv40000iod3fcrage0b',
+  );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -20,6 +25,7 @@ export default function Login() {
     try {
       const res = await api.post('/auth/login', { email, password, restaurantId });
       dispatch(setAuthAction({ user: res.data.user, token: res.data.accessToken }));
+      sessionStorage.removeItem('recover:restaurantId');
       navigate('/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed');
@@ -55,6 +61,14 @@ export default function Login() {
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
           <p className="text-xs text-gray-400 dark:text-slate-500 text-center">Demo: admin@demo.com / admin123</p>
+          <div className="flex items-center justify-between text-xs">
+            <Link to="/forgot" className="text-indigo-500 hover:underline">
+              Forgot email, password or Restaurant ID?
+            </Link>
+            <Link to="/register" className="text-indigo-500 hover:underline">
+              Create account
+            </Link>
+          </div>
         </form>
       </div>
     </div>
