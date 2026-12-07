@@ -193,13 +193,22 @@ Brings up Postgres 16, Redis, API (port 3000) and Web (nginx, port 5173).
 
 ## 6. Post-deploy checklist
 
-- [ ] Vercel: env `VITE_API_URL` points at the live API.
+- [x] Vercel: env `VITE_API_URL` points at the live API.
 - [ ] Vercel: demo credentials env vars set (if demo login should work).
-- [ ] API host: migrations applied to production DB.
-- [ ] API host: `CORS_ORIGIN` set to the Vercel domain.
-- [ ] API host: `DATABASE_URL` points at production Postgres.
-- [ ] Web deploy: `POST /api/...` health endpoint responds through the API URL.
-- [ ] WebSocket: Socket.IO connects (check network path between Vercel and API host).
+- [x] API host: migrations applied to production DB.
+- [x] API host: `CORS_ORIGIN` set to the Vercel domain.
+- [x] API host: `DATABASE_URL` points at production Postgres.
+- [x] Web deploy: `POST /api/...` health endpoint responds through the API URL.
+- [x] WebSocket: Socket.IO connects — verified 2026-12-07 against
+      `https://resturant-management-api.vercel.app`: `GET /socket.io/?EIO=4&transport=polling`
+      returns an Engine.IO handshake and a `socket.io-client` WebSocket connects to the
+      `/orders` namespace.
+
+> **Tracer gotcha (why Socket.IO used to 404 in prod):** the `@vercel/nestjs` builder pins
+> `@vercel/nft@1.10.0`, which cannot resolve package `exports` entries shaped `"./*.js"`.
+> `main.ts` must therefore import the socket module **extension-less**
+> (`import '@nestjs/websockets/socket-module'`) and install `IoAdapter` explicitly, or the
+> modules are silently dropped from the function bundle. See ADR-0004.
 
 ## 7. Useful commands
 
