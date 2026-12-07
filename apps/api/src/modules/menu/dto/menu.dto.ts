@@ -1,5 +1,10 @@
 import { IsString, IsOptional, IsInt, IsBoolean, Min } from 'class-validator';
 
+export class PresignImageDto {
+  @IsString()
+  contentType: string;
+}
+
 export class CreateCategoryDto {
   @IsString()
   name: string;

@@ -11,11 +11,11 @@ import {
   Request,
 } from '@nestjs/common';
 import { MenuService } from './menu.service.js';
-import { CreateCategoryDto, CreateMenuItemDto } from './dto/menu.dto.js';
+import { CreateCategoryDto, CreateMenuItemDto, PresignImageDto } from './dto/menu.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('menu')
 @ApiBearerAuth()
@@ -89,5 +89,19 @@ export class MenuController {
     @Body('isAvailable') isAvailable: boolean,
   ) {
     return this.svc.toggleAvailability(req.user.restaurantId, id, isAvailable);
+  }
+
+  @Post('items/:id/image')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Get presigned S3 upload URL for a menu item image' })
+  @ApiResponse({ status: 201, description: 'Presigned upload URL generated' })
+  @ApiResponse({ status: 404, description: 'Menu item not found' })
+  createImageUpload(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() body: PresignImageDto,
+  ) {
+    return this.svc.createUploadUrl(req.user.restaurantId, id, body.contentType);
   }
 }
