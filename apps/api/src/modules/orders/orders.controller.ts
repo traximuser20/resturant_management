@@ -15,7 +15,7 @@ import { CreateOrderDto } from './dto/order.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('orders')
 @ApiBearerAuth()
@@ -63,6 +63,18 @@ export class OrdersController {
   @Post(':id/items')
   addItem(@Request() req: any, @Param('id') id: string, @Body() body: any) {
     return this.svc.addItem(req.user.restaurantId, id, body);
+  }
+
+  @Post(':id/notes')
+  @ApiOperation({ summary: 'Add an order note (e.g. kitchen instruction)' })
+  @ApiResponse({ status: 201, description: 'Order note created' })
+  @ApiResponse({ status: 404, description: 'Order not found' })
+  addNote(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.svc.addNote(req.user.restaurantId, id, body.content);
   }
 
   @Delete(':id/items/:itemId')

@@ -223,6 +223,21 @@ export class OrdersService {
     });
   }
 
+  async addNote(restaurantId: string, orderId: string, content: string) {
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, restaurantId },
+    });
+    if (!order) throw new NotFoundException();
+    const note = await this.prisma.orderNote.create({
+      data: { orderId, content },
+    });
+    const notes = await this.prisma.orderNote.findMany({
+      where: { orderId },
+      orderBy: { createdAt: 'asc' },
+    });
+    return { orderId, notes };
+  }
+
   async removeItem(restaurantId: string, orderId: string, itemId: string) {
     const o = await this.findOne(restaurantId, orderId);
     return this.prisma.orderItem.delete({ where: { id: itemId } });
