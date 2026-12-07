@@ -16,6 +16,7 @@ import BillingPage from './pages/Billing';
 import StaffPage from './pages/Staff';
 import CrmPage from './pages/Crm';
 import ReportsPage from './pages/Reports';
+import AuditPage from './pages/Audit';
 import PublicOrder from './pages/PublicOrder';
 import { useSelector } from 'react-redux';
 import type { RootState } from './store';
@@ -69,6 +70,7 @@ export default function App() {
                 <Route path="staff" element={<StaffPage />} />
                 <Route path="crm" element={<CrmPage />} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="audit" element={<AuditPage />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Route>
             </Routes>

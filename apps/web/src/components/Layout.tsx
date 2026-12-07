@@ -7,7 +7,13 @@ import { t } from '../lib/i18n';
 import type { RootState, AppDispatch } from '../store';
 import TopBar from './TopBar';
 
-const nav = [
+const nav: {
+  to: string;
+  key: string;
+  icon: string;
+  color: string;
+  adminOnly?: boolean;
+}[] = [
   { to: '/dashboard', key: 'dashboard', icon: '📊', color: 'from-indigo-400 to-indigo-600' },
   { to: '/orders', key: 'orders', icon: '🧾', color: 'from-sky-400 to-sky-600' },
   { to: '/kds', key: 'kds', icon: '👨‍🍳', color: 'from-amber-400 to-amber-600' },
@@ -19,6 +25,13 @@ const nav = [
   { to: '/staff', key: 'staff', icon: '👥', color: 'from-pink-400 to-pink-600' },
   { to: '/crm', key: 'crm', icon: '❤️', color: 'from-red-400 to-red-600' },
   { to: '/reports', key: 'reports', icon: '📈', color: 'from-fuchsia-400 to-fuchsia-600' },
+  {
+    to: '/audit',
+    key: 'audit',
+    icon: '🛡️',
+    color: 'from-slate-400 to-slate-600',
+    adminOnly: true,
+  },
 ];
 
 export default function Layout() {
@@ -79,7 +92,9 @@ export default function Layout() {
 
           {/* nav */}
           <nav className="space-y-1">
-            {nav.map((n, i) => (
+            {nav
+              .filter((n) => !n.adminOnly || user?.role === 'ADMIN')
+              .map((n, i) => (
               <NavLink
                 key={n.to}
                 to={n.to}

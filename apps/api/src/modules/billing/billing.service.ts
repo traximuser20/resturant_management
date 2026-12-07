@@ -1,12 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import Stripe from 'stripe';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { AuditService } from '../../common/audit/audit.service.js';
 
 @Injectable()
 export class BillingService {
   constructor(
     private prisma: PrismaService,
     private readonly stripe: Stripe,
+    @Optional() private readonly audit?: AuditService,
   ) {}
 
   async createInvoice(restaurantId: string, data: any) {
@@ -177,6 +179,17 @@ export class BillingService {
     await this.prisma.payment.update({
       where: { id: payment.id },
       data: { status: 'REFUNDED' },
+    });
+    await this.audit?.log({
+      restaurantId,
+      action: 'PAYMENT_REFUND',
+      entity: 'Invoice',
+      entityId: invoice.id,
+      metadata: {
+        refundId: refund.id,
+        paymentId: payment.id,
+        amount: payment.amount,
+      },
     });
     return { refundId: refund.id };
   }

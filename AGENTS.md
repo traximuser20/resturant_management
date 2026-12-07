@@ -21,8 +21,10 @@ Backend (`apps/api`):
 nodenext`, every relative import ends in `.js` (NestJS 12 is ESM-only)
 - REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
 - JWT auth (access + refresh), RBAC guards, Swagger/OpenAPI
-- Redis (ioredis installed; **unused by app code** — no cache/queues yet), BullMQ (**not installed**)
-- pino structured logging via `pino-http` middleware, health checks (**no Prometheus metrics**)
+- Redis (ioredis installed; used by BullMQ for the notification queue), BullMQ (`@nestjs/bullmq`)
+  — **unused for caching / heavy jobs beyond notifications**
+- pino structured logging via `pino-http` middleware, health checks, Prometheus metrics via
+  `prom-client` (`GET /metrics`, optional `METRICS_TOKEN`), audit-log writes + admin `GET /audit-logs`
 - Rate limiting via `express-rate-limit` middleware (100 req/min per IP)
 
 Frontend (`apps/web`):
@@ -39,7 +41,7 @@ Infra:
   `prisma migrate deploy` then starts), multi-stage Dockerfiles (`Dockerfile.api`, `Dockerfile.web`)
 - GitHub Actions: `ci.yml` (api: install→prisma generate→lint→build→unit→migrate→e2e w/ Postgres service; web: install→lint→build), `cd.yml` (push to `master`: build+push API image to GHCR, deploy web to Vercel)
 - Nginx reverse proxy (`nginx.conf`, proxies `/api/`→api, `/`→web, WS upgrade headers)
-- Redis is provisioned in compose but **unused by app code** (no BullMQ/queues yet)
+- Redis is provisioned in compose and backs the BullMQ `notifications` queue only
 - Web deploys to Vercel (production) from the CD workflow → **live: <https://resturant-management-two.vercel.app/>**;
   API deploys to its own Vercel project (`resturant-management-api`, root `apps/api`) from Git,
   with Neon Postgres injected by the Vercel Marketplace integration. The GHCR image is still
@@ -122,21 +124,25 @@ cd apps/api && npx prisma migrate dev && npx prisma db seed
 docker compose up -d                     # dev only; docker-compose.prod.yml does not exist
 ```
 
-## Current Status (verified 2026-12-03 — trust this over `plan.md`'s `[x]` marks)
+## Current Status (verified 2026-12-07 — trust this over `plan.md`'s `[x]` marks)
 
 - ✅ All 12 modules exist end-to-end (Prisma model → service → controller → DTO → screen), builds pass.
 - ✅ Auth (JWT + refresh rotation + `RolesGuard` RBAC), `restaurantId` tenancy, money-in-cents, realtime orders via Socket.IO.
-- ✅ Lint green on both apps (oxlint): api 0 errors (3 warnings), web 0 errors (2 warnings) — `no-floating-promises` fixed (`void` / `void bootstrap()`).
-- ✅ Tests: api unit (1 scaffold) + e2e (app) green locally with Postgres; root `lint` and `test:e2e` scripts now work via workspaces.
+- ✅ Lint green on both apps (oxlint): 0 errors; warnings only (api ~13, web ~3) — `no-floating-promises` fixed (`void` / `void bootstrap()`).
+- ✅ Tests: 76 API unit tests green; e2e app test green locally with Postgres; root `lint` and `test:e2e` scripts work via workspaces.
+- ✅ Recent feature slices: Stripe payments/refunds, BullMQ email delivery, order notes, presigned S3 menu images,
+  table merge/split + QR ordering + floor plan, reports CSV/PDF exports with bounded aggregates, staff metrics,
+  reservations availability/waitlist, Prometheus metrics + audit trail.
 - ✅ CI (`.github/workflows/ci.yml`): api job (install → prisma generate → lint → build → unit → migrate → e2e w/ Postgres 16 service), web job (install → lint → build).
 - ✅ CD (`.github/workflows/cd.yml`): on push to `master` — builds & pushes `Dockerfile.api` to GHCR, deploys web to Vercel (Vercel CLI: pull → build --prod → deploy --prebuilt --prod).
 - ✅ **API is live on Vercel Functions** at `https://resturant-management-api.vercel.app/api` (project
   `resturant-management-api`, root `apps/api`, framework pinned to NestJS), backed by Neon Postgres
   from the Vercel Marketplace. Web `VITE_API_URL` points at it. See ADR-0004 for the ESM migration.
-- ❌ Not built: Stripe, PDF receipts, CSV export, QR ordering, S3 uploads, Redis/BullMQ usage,
-  email/SMS delivery (notifications are DB rows only), audit-log writes beyond login.
-- ⚠️ Web bundle: 901 kB single chunk (needs route-level code splitting).
-- ⚠️ Reports aggregate over unbounded `findMany`; only the orders list is paginated.
+- ❌ Not built: PDF receipts (a sales-summary PDF exists, not per-order receipts), SMS delivery,
+  audit-log writes beyond the recorded login/password-change/refund/role-change/user-delete actions,
+  Playwright E2E, route-level code splitting, `docker-compose.prod.yml`.
+- ⚠️ Web bundle: ~940 kB single chunk (needs route-level code splitting).
+- ⚠️ Several list endpoints are still unpaginated (only orders, audit logs and report exports are bounded).
 - ⚠️ Socket.IO on serverless has no sticky sessions; orders/KDS have no polling fallback, so the
   container image remains the better home for realtime-heavy use.
 

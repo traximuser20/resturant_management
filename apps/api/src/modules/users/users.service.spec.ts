@@ -110,6 +110,30 @@ describe('UsersService', () => {
     });
   });
 
+  describe('update (admin)', () => {
+    it('audits a role change but not an ordinary profile edit', async () => {
+      const audit = { log: vi.fn() };
+      const withAudit = new UsersService(prisma, audit as any);
+      prisma.user.findFirst = vi.fn().mockResolvedValue({ ...USER, role: 'WAITER' });
+      prisma.user.update.mockResolvedValue({ ...USER, role: 'MANAGER' });
+
+      await withAudit.update('r1', USER.id, { role: 'MANAGER' });
+      expect(audit.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          restaurantId: 'r1',
+          action: 'ROLE_CHANGE',
+          entityId: USER.id,
+          metadata: { from: 'WAITER', to: 'MANAGER' },
+        }),
+      );
+
+      audit.log.mockClear();
+      prisma.user.findFirst.mockResolvedValue({ ...USER, role: 'MANAGER' });
+      await withAudit.update('r1', USER.id, { role: 'MANAGER' });
+      expect(audit.log).not.toHaveBeenCalled();
+    });
+  });
+
   describe('changePassword', () => {
     it('rejects a wrong current password', async () => {
       prisma.user.findUnique.mockResolvedValue(USER);

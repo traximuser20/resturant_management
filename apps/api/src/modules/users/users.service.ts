@@ -2,15 +2,20 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { AuditService } from '../../common/audit/audit.service.js';
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Optional() private readonly audit?: AuditService,
+  ) {}
 
   async findAll(restaurantId: string) {
     return this.prisma.user.findMany({
@@ -87,12 +92,30 @@ export class UsersService {
   }
 
   async update(restaurantId: string, id: string, data: any) {
-    await this.findOne(restaurantId, id);
-    return this.prisma.user.update({ where: { id }, data });
+    const before = await this.findOne(restaurantId, id);
+    const updated = await this.prisma.user.update({ where: { id }, data });
+    if (data.role && data.role !== before.role) {
+      await this.audit?.log({
+        restaurantId,
+        action: 'ROLE_CHANGE',
+        entity: 'User',
+        entityId: id,
+        metadata: { from: before.role, to: data.role },
+      });
+    }
+    return updated;
   }
 
   async remove(restaurantId: string, id: string) {
-    await this.findOne(restaurantId, id);
-    return this.prisma.user.delete({ where: { id } });
+    const user = await this.findOne(restaurantId, id);
+    const removed = await this.prisma.user.delete({ where: { id } });
+    await this.audit?.log({
+      restaurantId,
+      action: 'USER_DELETED',
+      entity: 'User',
+      entityId: id,
+      metadata: { email: user.email, role: user.role },
+    });
+    return removed;
   }
 }

@@ -17,6 +17,8 @@ import { ReportsModule } from './modules/reports/reports.module.js';
 import { CrmModule } from './modules/crm/crm.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MetricsModule } from './common/metrics/metrics.module.js';
+import { AuditModule } from './common/audit/audit.module.js';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { HealthModule } from './modules/health/health.module.js';
     CrmModule,
     NotificationsModule,
     HealthModule,
+    MetricsModule,
+    AuditModule,
   ],
   controllers: [AppController],
   providers: [AppService],
