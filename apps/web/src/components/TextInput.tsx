@@ -87,7 +87,7 @@ export default function TextInput({ icon, type, className, ...rest }: Props) {
   return (
     <div className="relative">
       {icon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300">
           <Icon name={icon} />
         </span>
       )}
