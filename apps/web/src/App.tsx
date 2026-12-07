@@ -16,6 +16,7 @@ import BillingPage from './pages/Billing';
 import StaffPage from './pages/Staff';
 import CrmPage from './pages/Crm';
 import ReportsPage from './pages/Reports';
+import PublicOrder from './pages/PublicOrder';
 import { useSelector } from 'react-redux';
 import type { RootState } from './store';
 import { ToastProvider } from './lib/toast';
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/forgot" element={<Forgot />} />
+              <Route path="/order/:token" element={<PublicOrder />} />
               <Route
                 path="/"
                 element={

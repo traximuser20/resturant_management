@@ -10,11 +10,11 @@ import {
   Request,
 } from '@nestjs/common';
 import { TablesService } from './tables.service.js';
-import { CreateTableDto } from './dto/table.dto.js';
+import { CreateTableDto, MergeTablesDto } from './dto/table.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('tables')
 @ApiBearerAuth()
@@ -33,6 +33,38 @@ export class TablesController {
   @Roles('ADMIN', 'MANAGER')
   create(@Request() req: any, @Body() body: CreateTableDto) {
     return this.svc.create(req.user.restaurantId, body);
+  }
+
+  @Get('merges')
+  @ApiOperation({ summary: 'List active table merges' })
+  listMerges(@Request() req: any) {
+    return this.svc.listMerges(req.user.restaurantId);
+  }
+
+  @Post('merge')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Merge two tables' })
+  @ApiResponse({ status: 409, description: 'Tables are already merged' })
+  merge(@Request() req: any, @Body() body: MergeTablesDto) {
+    return this.svc.merge(req.user.restaurantId, body.tableAId, body.tableBId);
+  }
+
+  @Post('merges/:id/split')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Split an active table merge' })
+  split(@Request() req: any, @Param('id') id: string) {
+    return this.svc.split(req.user.restaurantId, id);
+  }
+
+  @Post(':id/qr')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Generate the table QR ordering code' })
+  @ApiResponse({ status: 201, description: 'QR token, ordering URL and PNG data URL' })
+  createQr(@Request() req: any, @Param('id') id: string) {
+    return this.svc.createQr(req.user.restaurantId, id);
   }
 
   @Patch(':id')
@@ -54,10 +86,5 @@ export class TablesController {
   @Roles('ADMIN', 'MANAGER')
   remove(@Request() req: any, @Param('id') id: string) {
     return this.svc.remove(req.user.restaurantId, id);
-  }
-
-  @Post('merge')
-  merge(@Request() req: any, @Body() body: any) {
-    return this.svc.merge(req.user.restaurantId, body.tableAId, body.tableBId);
   }
 }
