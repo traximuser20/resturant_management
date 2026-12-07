@@ -6,6 +6,8 @@ A production-ready restaurant management system with real-time order management,
 
 **Live web app:** <https://resturant-management-two.vercel.app/> (Vercel, deployed by CD on push to `master`).
 
+**Live API:** <https://resturant-management-api.vercel.app/api> (NestJS on Vercel Functions, Neon Postgres).
+
 ## Tech Stack
 
 | Layer            | Technology                                        | Version               |
@@ -41,6 +43,12 @@ Browser (React) --> Nginx (reverse proxy) --> NestJS API (3000) --> PostgreSQL (
 | docs/adr/          | Architecture Decision Records                        |
 | docker-compose.yml | Development environment setup                        |
 
+## Module Map
+
+NestJS module-per-feature under `apps/api/src/modules/`: auth, users, menu, tables, orders, kds,
+reservations, inventory, billing, staff, reports, crm, notifications, health. Each module owns a
+controller + service (+ dto/) and imports the global PrismaModule plus AuthModule where needed.
+
 ## Entry Points
 
 - Main: `apps/api/src/main.ts` — boots NestJS server on port 3000
@@ -50,6 +58,15 @@ Browser (React) --> Nginx (reverse proxy) --> NestJS API (3000) --> PostgreSQL (
 ## Data Flow
 
 User action → Frontend (React) → API call (NestJS) → Prisma queries (PostgreSQL) → Service layer → Socket.IO emit → Frontend state update via TanStack Query/Redux
+
+## Conventions
+
+- Strict TypeScript; no `any` in core; NestJS standard exceptions (never leak stack traces).
+- Money in integer cents; timestamps UTC; every query tenant-scoped by `restaurantId`.
+- API is ESM: relative imports end in `.js`; `void bootstrap();`; Node 22.18+ for `node prisma/seed.ts`.
+- Logging via pino (no `console.log` in prod code).
+- Tests: Vitest, `vi.fn()` not `jest.fn()`; unit `*.spec.ts` beside code, e2e `*.e2e-spec.ts`.
+- New endpoint → Swagger decorators + at least one test; conventional commits.
 
 ## Dev Workflow
 
@@ -66,9 +83,12 @@ User action → Frontend (React) → API call (NestJS) → Prisma queries (Postg
 ## Gotchas
 
 - Web bundle is 901 kB single chunk (needs route-level code splitting)
-- Only 1 scaffold test exists; full test coverage requires implementation
+- Only scaffold tests exist; module suites pending
 - Redis is provisioned but unused (no BullMQ queues yet)
-- Notifications are DB rows only (no email/SMS delivery)
-- API requires Prisma migrations before seed/data operations
+- Notifications are DB rows only (no email/SMS delivery); account recovery returns reset token with `delivery: 'display'`
+- API requires Prisma migrations before seed/data operations; run `npx prisma db seed` after migrations
 - Demo credentials use `admin123` password (change for production)
-- Must run `npx prisma db seed` after migrations to populate demo data
+- Socket.IO on serverless has no sticky sessions; orders/KDS have no polling fallback (container image is the better home for realtime-heavy use)
+- Reports aggregate over unbounded `findMany`; only the orders list is paginated
+- Client-side refresh-token call (`/auth/refresh`) is not wired yet; API rotation exists
+- API deploys as ESM NestJS on Vercel Functions (ADR-0004); framework must be pinned `nestjs`, not auto-detected via stray `vite` devDep
