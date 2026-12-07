@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 @Injectable()
 export class ReservationsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   list(restaurantId: string) {
     return this.prisma.reservation.findMany({
@@ -12,8 +16,22 @@ export class ReservationsService {
     });
   }
 
-  create(restaurantId: string, data: any) {
-    return this.prisma.reservation.create({ data: { ...data, restaurantId } });
+  async create(restaurantId: string, data: any) {
+    const reservation = await this.prisma.reservation.create({
+      data: { ...data, restaurantId },
+    });
+    // Notify the guest that their reservation was accepted.
+    if (reservation.customerEmail) {
+      await this.notifications.enqueue({
+        restaurantId,
+        to: reservation.customerEmail,
+        type: 'reservation-confirmed',
+        title: `Reservation confirmed — ${reservation.customerName}`,
+        body: `Party of ${reservation.partySize} at ${reservation.startTime.toISOString()}`,
+        customerName: reservation.customerName,
+      });
+    }
+    return reservation;
   }
 
   async findOne(restaurantId: string, id: string) {

@@ -1,12 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { OrdersGateway } from './orders.gateway.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 @Injectable()
 export class OrdersService {
   constructor(
     private prisma: PrismaService,
     private gateway: OrdersGateway,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(restaurantId: string, data: any) {
@@ -147,6 +149,20 @@ export class OrdersService {
       data: { status: status as any },
     });
     this.gateway.emitStatusChanged(restaurantId, updated);
+
+    // Notify the order customer (guest) that the order status changed.
+    const customer = updated.customerId
+      ? await this.prisma.customer.findUnique({ where: { id: updated.customerId } })
+      : null;
+    if (customer?.email) {
+      await this.notifications.enqueue({
+        restaurantId,
+        to: customer.email,
+        type: 'order-status',
+        title: `Order #${updated.orderNumber} is now ${updated.status}`,
+        body: `Order #${updated.orderNumber} status is now ${updated.status}.`,
+      });
+    }
     if (status === 'PAID') {
       const existing = await this.prisma.invoice.findUnique({
         where: { orderId: id },
