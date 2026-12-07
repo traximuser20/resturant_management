@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import api from '../lib/api';
+import { useToast } from '../lib/toast';
 import {
   BarChart,
   Bar,
@@ -17,18 +19,43 @@ import {
 const PIE_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899'];
 
 export default function ReportsPage() {
+  const toast = useToast();
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+
   const { data: summary } = useQuery({
-    queryKey: ['sales-summary'],
-    queryFn: async () => (await api.get('/reports/sales-summary')).data,
+    queryKey: ['sales-summary', from, to],
+    queryFn: async () => (await api.get(`/reports/sales-summary${qs}`)).data,
   });
   const { data: topItems } = useQuery({
-    queryKey: ['top-items'],
-    queryFn: async () => (await api.get('/reports/top-items')).data,
+    queryKey: ['top-items', from, to],
+    queryFn: async () => (await api.get(`/reports/top-items${qs}`)).data,
   });
   const { data: byHour } = useQuery({
-    queryKey: ['sales-by-hour'],
-    queryFn: async () => (await api.get('/reports/sales-by-hour')).data,
+    queryKey: ['sales-by-hour', from, to],
+    queryFn: async () => (await api.get(`/reports/sales-by-hour${qs}`)).data,
   });
+
+  const download = async (path: string, filename: string) => {
+    try {
+      const res = await api.get(path, { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data as Blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Export failed', 'Check the date range and try again');
+    }
+  };
+  const today = new Date().toISOString().slice(0, 10);
 
   const chartData = Object.entries(byHour || {}).map(([h, v]) => ({
     hour: `${h}:00`,
@@ -46,6 +73,29 @@ export default function ReportsPage() {
         <p className="text-slate-500 dark:text-slate-400 mt-1">
           Deep insights into your restaurant performance
         </p>
+      </div>
+
+      <div className="card-elevated flex gap-2 flex-wrap items-end">
+        <label className="text-xs text-slate-500 dark:text-slate-400">
+          From
+          <input type="date" className="input block" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="text-xs text-slate-500 dark:text-slate-400">
+          To
+          <input type="date" className="input block" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
+        <button
+          className="btn-secondary"
+          onClick={() => download(`/reports/export/orders.csv${qs}`, `orders-${today}.csv`)}
+        >
+          ⬇️ Export CSV
+        </button>
+        <button
+          className="btn-primary"
+          onClick={() => download(`/reports/export/sales.pdf${qs}`, `sales-${today}.pdf`)}
+        >
+          ⬇️ Export PDF
+        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 stagger">
