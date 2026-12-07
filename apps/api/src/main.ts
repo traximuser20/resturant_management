@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import type { RequestHandler } from 'express';
 import helmet from 'helmet';
@@ -28,7 +29,9 @@ const helmetMiddleware = helmet as unknown as (
 ) => RequestHandler;
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true captures the raw request body so Stripe webhook signature
+  // verification (constructEvent) has the exact bytes it expects.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   // Install the Socket.IO adapter explicitly: it forces the platform package
   // into the module graph and skips @nestjs/core's dynamic loadAdapter().
   app.useWebSocketAdapter(new IoAdapter(app));

@@ -7,11 +7,11 @@ import {
   UseGuards,
   Request,
 } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { BillingService } from './billing.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('billing')
 @ApiBearerAuth()
@@ -38,6 +38,11 @@ export class BillingController {
   @Post('invoices/:id/payments')
   addPayment(@Request() req: any, @Param('id') id: string, @Body() body: any) {
     return this.svc.addPayment(req.user.restaurantId, id, body);
+  }
+
+  @Post('invoices/:id/payments/intent')
+  createPaymentIntent(@Request() req: any, @Param('id') id: string) {
+    return this.svc.createPaymentIntent(req.user.restaurantId, id);
   }
 
   @Get('discounts')
