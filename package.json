@@ -13,6 +13,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspace apps/api",
+    "test:e2e:web": "npm run test:e2e --workspace apps/web",
     "lint": "npm run lint --workspace apps/api && npm run lint --workspace apps/web",
     "format": "prettier --write ."
   },
