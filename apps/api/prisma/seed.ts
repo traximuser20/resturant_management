@@ -18,46 +18,29 @@ async function main() {
   });
   const rid = restaurant.id;
 
-  const adminEmail = 'admin@demo.com';
-  const existing = await prisma.user.findUnique({
-    where: { restaurantId_email: { restaurantId: rid, email: adminEmail } },
-  });
-  if (!existing) {
-    const passwordHash = await bcrypt.hash('admin123', 10);
-    await prisma.user.create({
-      data: {
-        restaurantId: rid,
-        email: adminEmail,
-        passwordHash,
-        firstName: 'Admin',
-        lastName: 'User',
-        role: 'ADMIN',
-      },
-    });
-  }
-  // staff users
-  for (const [email, first, last, role] of [
+  // Demo users are upserted so a re-seed restores the documented seed password
+  // (admin123) instead of silently keeping a password changed at runtime.
+  const hash = await bcrypt.hash('admin123', 10);
+  const demoUsers = [
+    ['admin@demo.com', 'Admin', 'User', 'ADMIN'],
     ['manager@demo.com', 'Maria', 'Manager', 'MANAGER'],
     ['waiter@demo.com', 'John', 'Waiter', 'WAITER'],
     ['chef@demo.com', 'Gordon', 'Chef', 'CHEF'],
     ['cashier@demo.com', 'Anna', 'Cashier', 'CASHIER'],
-  ] as const) {
-    const u = await prisma.user.findUnique({
+  ] as const;
+  for (const [email, first, last, role] of demoUsers) {
+    await prisma.user.upsert({
       where: { restaurantId_email: { restaurantId: rid, email } },
+      update: { passwordHash: hash, role },
+      create: {
+        restaurantId: rid,
+        email,
+        passwordHash: hash,
+        firstName: first,
+        lastName: last,
+        role,
+      },
     });
-    if (!u) {
-      const ph = await bcrypt.hash('admin123', 10);
-      await prisma.user.create({
-        data: {
-          restaurantId: rid,
-          email,
-          passwordHash: ph,
-          firstName: first,
-          lastName: last,
-          role,
-        },
-      });
-    }
   }
 
   // categories
@@ -307,12 +290,15 @@ async function main() {
     });
   }
 
-  // reservations
+  // reservations (guarded: no unique constraint, so a plain create duplicates)
   const now = new Date();
   const r1 = new Date(now.getTime() + 2 * 60 * 60 * 1000);
   const r2 = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  await prisma.reservation
-    .create({
+  const resCount = await prisma.reservation.count({
+    where: { restaurantId: rid },
+  });
+  if (resCount === 0) {
+    await prisma.reservation.create({
       data: {
         restaurantId: rid,
         customerName: 'Alice Johnson',
@@ -321,10 +307,8 @@ async function main() {
         endTime: new Date(r1.getTime() + 90 * 60 * 1000),
         status: 'CONFIRMED',
       },
-    })
-    .catch(() => {});
-  await prisma.reservation
-    .create({
+    });
+    await prisma.reservation.create({
       data: {
         restaurantId: rid,
         customerName: 'Bob Smith',
@@ -333,8 +317,8 @@ async function main() {
         endTime: new Date(r2.getTime() + 60 * 60 * 1000),
         status: 'PENDING',
       },
-    })
-    .catch(() => {});
+    });
+  }
 
   // suppliers
   await prisma.supplier.upsert({
@@ -385,102 +369,108 @@ async function main() {
     where: { id: 'item-burger' },
   });
   const coke = await prisma.menuItem.findUnique({ where: { id: 'item-coke' } });
-  for (let i = 0; i < 8; i++) {
-    const o = await prisma.order.create({
-      data: {
-        restaurantId: rid,
-        orderNumber: 100 + i,
-        type: (i % 3 === 0 ? 'TAKEAWAY' : 'DINE_IN') as any,
-        status: [
-          'PENDING',
-          'CONFIRMED',
-          'PREPARING',
-          'READY',
-          'SERVED',
-          'PAID',
-          'PAID',
-          'PAID',
-        ][i] as any,
-        tableId: table1?.id,
-        waiterId: waiter?.id,
-        subtotal: 0,
-        tax: 0,
-        total: 0,
-      },
-    });
-    const qty = 1 + (i % 3);
-    await prisma.orderItem.create({
-      data: {
-        restaurantId: rid,
-        orderId: o.id,
-        menuItemId: 'item-burger',
-        quantity: qty,
-        unitPrice: burger!.price,
-        totalPrice: burger!.price * qty,
-      },
-    });
-    await prisma.orderItem.create({
-      data: {
-        restaurantId: rid,
-        orderId: o.id,
-        menuItemId: 'item-coke',
-        quantity: 2,
-        unitPrice: coke!.price,
-        totalPrice: coke!.price * 2,
-      },
-    });
-    const subtotal = burger!.price * qty + coke!.price * 2;
-    const tax = Math.round(subtotal * 0.1);
-    await prisma.order.update({
-      where: { id: o.id },
-      data: { subtotal, tax, total: subtotal + tax },
-    });
-    if (o.status === 'PAID') {
-      const inv = await prisma.invoice.create({
+  // Guarded: orderNumber has no unique constraint, so re-running would duplicate
+  // the whole sample order set (items, invoices, payments included).
+  const orderCount = await prisma.order.count({ where: { restaurantId: rid } });
+  if (orderCount === 0) {
+    for (let i = 0; i < 8; i++) {
+      const o = await prisma.order.create({
+        data: {
+          restaurantId: rid,
+          orderNumber: 100 + i,
+          type: (i % 3 === 0 ? 'TAKEAWAY' : 'DINE_IN') as any,
+          status: [
+            'PENDING',
+            'CONFIRMED',
+            'PREPARING',
+            'READY',
+            'SERVED',
+            'PAID',
+            'PAID',
+            'PAID',
+          ][i] as any,
+          tableId: table1?.id,
+          waiterId: waiter?.id,
+          subtotal: 0,
+          tax: 0,
+          total: 0,
+        },
+      });
+      const qty = 1 + (i % 3);
+      await prisma.orderItem.create({
         data: {
           restaurantId: rid,
           orderId: o.id,
-          invoiceNumber: `INV-10${i}`,
-          subtotal,
-          tax,
-          total: subtotal + tax,
-          status: 'PAID',
-          paidAt: new Date(),
+          menuItemId: 'item-burger',
+          quantity: qty,
+          unitPrice: burger!.price,
+          totalPrice: burger!.price * qty,
         },
       });
-      await prisma.payment.create({
+      await prisma.orderItem.create({
         data: {
           restaurantId: rid,
-          invoiceId: inv.id,
-          method: 'CARD',
-          amount: subtotal + tax,
-          status: 'COMPLETED',
+          orderId: o.id,
+          menuItemId: 'item-coke',
+          quantity: 2,
+          unitPrice: coke!.price,
+          totalPrice: coke!.price * 2,
         },
       });
+      const subtotal = burger!.price * qty + coke!.price * 2;
+      const tax = Math.round(subtotal * 0.1);
+      await prisma.order.update({
+        where: { id: o.id },
+        data: { subtotal, tax, total: subtotal + tax },
+      });
+      if (o.status === 'PAID') {
+        const inv = await prisma.invoice.create({
+          data: {
+            restaurantId: rid,
+            orderId: o.id,
+            invoiceNumber: `INV-10${i}`,
+            subtotal,
+            tax,
+            total: subtotal + tax,
+            status: 'PAID',
+            paidAt: new Date(),
+          },
+        });
+        await prisma.payment.create({
+          data: {
+            restaurantId: rid,
+            invoiceId: inv.id,
+            method: 'CARD',
+            amount: subtotal + tax,
+            status: 'COMPLETED',
+          },
+        });
+      }
     }
   }
 
   // reviews
-  await prisma.review
-    .create({
+  const reviewCount = await prisma.review.count({
+    where: { restaurantId: rid },
+  });
+  if (reviewCount === 0) {
+    await prisma.review.create({
       data: {
         restaurantId: rid,
         customerId: 'cust-1',
         rating: 5,
         comment: 'Amazing burger!',
       },
-    })
-    .catch(() => {});
-  await prisma.review
-    .create({
+    });
+    await prisma.review.create({
       data: {
         restaurantId: rid,
         customerId: 'cust-2',
         rating: 4,
         comment: 'Great service.',
       },
-    })
-    .catch(() => {});
+    });
+  }
 
   // KDS tickets for existing orders
   const allOrders = await prisma.order.findMany({
@@ -525,15 +515,20 @@ async function main() {
     }
   }
 
-  // notifications
-  await prisma.notification.create({
-    data: {
-      restaurantId: rid,
-      type: 'INFO',
-      title: 'Welcome',
-      body: 'Demo restaurant seeded successfully.',
-    },
+  // notifications (guarded: no unique constraint on title)
+  const notifCount = await prisma.notification.count({
+    where: { restaurantId: rid },
   });
+  if (notifCount === 0) {
+    await prisma.notification.create({
+      data: {
+        restaurantId: rid,
+        type: 'INFO',
+        title: 'Welcome',
+        body: 'Demo restaurant seeded successfully.',
+      },
+    });
+  }
 
   // shifts
   const chef = await prisma.user.findFirst({
@@ -544,8 +539,11 @@ async function main() {
     start.setHours(9, 0, 0, 0);
     const end = new Date();
     end.setHours(17, 0, 0, 0);
-    await prisma.shift
-      .create({
+    const shiftCount = await prisma.shift.count({
+      where: { restaurantId: rid },
+    });
+    if (shiftCount === 0) {
+      await prisma.shift.create({
         data: {
           restaurantId: rid,
           userId: chef.id,
@@ -553,8 +551,8 @@ async function main() {
           endTime: end,
           status: 'SCHEDULED',
         },
-      })
-      .catch(() => {});
+      });
+    }
   }
 
   console.log('Seed complete');
