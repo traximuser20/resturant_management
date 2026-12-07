@@ -5,14 +5,21 @@ import {
   Patch,
   Body,
   Param,
+  Query,
   UseGuards,
   Request,
 } from '@nestjs/common';
 import { StaffService } from './staff.service.js';
+import {
+  ClockInDto,
+  CreatePayrollDto,
+  CreateShiftDto,
+  UpdateShiftDto,
+} from './dto/staff.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('staff')
 @ApiBearerAuth()
@@ -29,14 +36,14 @@ export class StaffController {
   @Post('shifts')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  createShift(@Request() req: any, @Body() body: any) {
+  createShift(@Request() req: any, @Body() body: CreateShiftDto) {
     return this.svc.createShift(req.user.restaurantId, body);
   }
 
   @Patch('shifts/:id')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  updateShift(@Request() req: any, @Param('id') id: string, @Body() body: any) {
+  updateShift(@Request() req: any, @Param('id') id: string, @Body() body: UpdateShiftDto) {
     return this.svc.updateShift(req.user.restaurantId, id, body);
   }
 
@@ -46,12 +53,8 @@ export class StaffController {
   }
 
   @Post('attendance/clock-in')
-  clockIn(@Request() req: any, @Body() body: any) {
-    return this.svc.clockIn(
-      req.user.restaurantId,
-      req.user.userId,
-      body?.shiftId,
-    );
+  clockIn(@Request() req: any, @Body() body: ClockInDto) {
+    return this.svc.clockIn(req.user.restaurantId, req.user.userId, body?.shiftId);
   }
 
   @Post('attendance/:id/clock-out')
@@ -69,7 +72,15 @@ export class StaffController {
   @Post('payroll')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER')
-  createPayroll(@Request() req: any, @Body() body: any) {
+  createPayroll(@Request() req: any, @Body() body: CreatePayrollDto) {
     return this.svc.createPayroll(req.user.restaurantId, body);
+  }
+
+  @Get('metrics')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Per-staff orders, revenue and hours' })
+  metrics(@Request() req: any, @Query('from') from?: string, @Query('to') to?: string) {
+    return this.svc.metrics(req.user.restaurantId, from, to);
   }
 }
