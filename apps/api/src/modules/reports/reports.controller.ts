@@ -14,11 +14,21 @@ export class ReportsController {
   constructor(private svc: ReportsService) {}
 
   @Get('sales-summary')
-  salesSummary(@Request() req: any, @Query('from') from?: string, @Query('to') to?: string) { return this.svc.salesSummary(req.user.restaurantId, from, to); }
+  salesSummary(
+    @Request() req: any,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.svc.salesSummary(req.user.restaurantId, from, to);
+  }
 
   @Get('top-items')
-  topItems(@Request() req: any, @Query('limit') limit?: string) { return this.svc.topItems(req.user.restaurantId, limit ? +limit : 10); }
+  topItems(@Request() req: any, @Query('limit') limit?: string) {
+    return this.svc.topItems(req.user.restaurantId, limit ? +limit : 10);
+  }
 
   @Get('sales-by-hour')
-  salesByHour(@Request() req: any) { return this.svc.salesByHour(req.user.restaurantId); }
+  salesByHour(@Request() req: any) {
+    return this.svc.salesByHour(req.user.restaurantId);
+  }
 }

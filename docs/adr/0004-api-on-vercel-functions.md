@@ -32,7 +32,7 @@ Two problems surfaced while deploying `apps/api` as a Vercel Function:
 ## Decision
 
 - `apps/api` is an **ES module package**: `"type": "module"`, `module`/`moduleResolution:
-  nodenext`, and explicit `.js` extensions on every relative import (required by Node's ESM
+nodenext`, and explicit `.js` extensions on every relative import (required by Node's ESM
   resolver anyway).
 - `prisma db seed` uses `node prisma/seed.ts` instead of `ts-node`, relying on Node's built-in
   TypeScript support (Node 22.18+). `ts-node` cannot load ESM entrypoints without a loader.
@@ -53,6 +53,15 @@ Two problems surfaced while deploying `apps/api` as a Vercel Function:
   `ThrottlerModule.forRoot()` was never bound to a guard, so it enforced nothing) and
   `nestjs-pino` (replaced by `pino-http` middleware, which is where the structured request
   logs now come from).
+- Socket.IO needed an explicit static import in `main.ts` (`import '@nestjs/websockets/socket-module'`
+  - `new IoAdapter(app)`): the `@vercel/nestjs` builder pins `@vercel/nft@1.10.0`, which cannot
+    resolve package `exports` entries of the shape `"./*.js"`. Nest loads the socket module and the
+    platform adapter through dynamic `import()`/`optionalRequire`, so nft never saw them, the
+    function shipped without `@nestjs/platform-socket.io` or `websockets/socket-module.js`, the
+    failure was swallowed silently, and `/socket.io/` returned 404 in production while working
+    locally. Note the extension-less specifier — `socket-module.js` (with `.js`) is dropped by
+    nft 1.10.0, `socket-module` is traced. Keep this in mind when any package uses a `./*.js`
+    exports pattern.
 
 ## Consequences
 

@@ -44,11 +44,11 @@ npx prisma migrate dev
 npx prisma db seed
 ```
 
-| Env var | Required for |
-|---|---|
-| `DATABASE_URL` | Prisma → Postgres |
+| Env var                             | Required for                                   |
+| ----------------------------------- | ---------------------------------------------- |
+| `DATABASE_URL`                      | Prisma → Postgres                              |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | auth (a fallback dev secret exists — set both) |
-| `PORT` | defaults to `3000` |
+| `PORT`                              | defaults to `3000`                             |
 
 ## Run
 
@@ -75,22 +75,22 @@ npm run lint            # oxlint
 
 ## Module map
 
-| Module | Prefix | Highlights |
-|---|---|---|
-| auth | `/auth` | register · login · refresh rotation · logout · audit on login |
-| users | `/users` | CRUD, role changes |
-| menu | `/menu` | categories, items, availability toggle |
-| tables | `/tables` | status flow, merge |
-| orders | `/orders` | full lifecycle, cart items, paginated list |
-| kds | `/kds` | stations, tickets, bump/complete + realtime |
-| reservations | `/reservations` | booking, waitlist |
-| inventory | `/inventory` | ingredients, recipes, stock adjust, suppliers, POs |
-| billing | `/billing` | invoices, payments, discounts, coupons |
-| staff | `/staff` | shifts, attendance clock-in/out, payroll |
-| reports | `/reports` | sales summary, top items, sales-by-hour |
-| crm | `/crm` | customers, loyalty, reviews |
-| notifications | `/notifications` | in-app feed, mark-as-read |
-| health | `/health` | liveness |
+| Module        | Prefix           | Highlights                                                    |
+| ------------- | ---------------- | ------------------------------------------------------------- |
+| auth          | `/auth`          | register · login · refresh rotation · logout · audit on login |
+| users         | `/users`         | CRUD, role changes                                            |
+| menu          | `/menu`          | categories, items, availability toggle                        |
+| tables        | `/tables`        | status flow, merge                                            |
+| orders        | `/orders`        | full lifecycle, cart items, paginated list                    |
+| kds           | `/kds`           | stations, tickets, bump/complete + realtime                   |
+| reservations  | `/reservations`  | booking, waitlist                                             |
+| inventory     | `/inventory`     | ingredients, recipes, stock adjust, suppliers, POs            |
+| billing       | `/billing`       | invoices, payments, discounts, coupons                        |
+| staff         | `/staff`         | shifts, attendance clock-in/out, payroll                      |
+| reports       | `/reports`       | sales summary, top items, sales-by-hour                       |
+| crm           | `/crm`           | customers, loyalty, reviews                                   |
+| notifications | `/notifications` | in-app feed, mark-as-read                                     |
+| health        | `/health`        | liveness                                                      |
 
 **Conventions:** money in integer cents · UTC timestamps · every query filters
 `restaurantId` · Swagger + at least one test per new endpoint.

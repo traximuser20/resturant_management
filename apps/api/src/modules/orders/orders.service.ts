@@ -4,7 +4,10 @@ import { OrdersGateway } from './orders.gateway.js';
 
 @Injectable()
 export class OrdersService {
-  constructor(private prisma: PrismaService, private gateway: OrdersGateway) {}
+  constructor(
+    private prisma: PrismaService,
+    private gateway: OrdersGateway,
+  ) {}
 
   async create(restaurantId: string, data: any) {
     const count = await this.prisma.order.count({ where: { restaurantId } });
@@ -22,7 +25,9 @@ export class OrdersService {
     });
     if (Array.isArray(data.items)) {
       for (const it of data.items) {
-        const mi = await this.prisma.menuItem.findUnique({ where: { id: it.menuItemId } });
+        const mi = await this.prisma.menuItem.findUnique({
+          where: { id: it.menuItemId },
+        });
         await this.prisma.orderItem.create({
           data: {
             restaurantId,
@@ -37,18 +42,39 @@ export class OrdersService {
           },
         });
         // deduct stock via recipe
-        const recipes = await this.prisma.recipe.findMany({ where: { menuItemId: it.menuItemId } });
+        const recipes = await this.prisma.recipe.findMany({
+          where: { menuItemId: it.menuItemId },
+        });
         for (const r of recipes) {
-          const ing = await this.prisma.ingredient.findUnique({ where: { id: r.ingredientId } });
+          const ing = await this.prisma.ingredient.findUnique({
+            where: { id: r.ingredientId },
+          });
           if (ing) {
-            await this.prisma.stockMovement.create({ data: { restaurantId, ingredientId: r.ingredientId, type: 'OUT', quantity: r.quantity * (it.quantity || 1), reason: `Order ${order.id}` } });
-            await this.prisma.ingredient.update({ where: { id: r.ingredientId }, data: { currentStock: ing.currentStock - r.quantity * (it.quantity || 1) } });
+            await this.prisma.stockMovement.create({
+              data: {
+                restaurantId,
+                ingredientId: r.ingredientId,
+                type: 'OUT',
+                quantity: r.quantity * (it.quantity || 1),
+                reason: `Order ${order.id}`,
+              },
+            });
+            await this.prisma.ingredient.update({
+              where: { id: r.ingredientId },
+              data: {
+                currentStock:
+                  ing.currentStock - r.quantity * (it.quantity || 1),
+              },
+            });
           }
         }
       }
     }
     // create KDS tickets grouped by station
-    const orderWithItems = await this.prisma.order.findUnique({ where: { id: order.id }, include: { items: { include: { menuItem: true } } } });
+    const orderWithItems = await this.prisma.order.findUnique({
+      where: { id: order.id },
+      include: { items: { include: { menuItem: true } } },
+    });
     const byStation: Record<string, any[]> = {};
     for (const it of orderWithItems?.items || []) {
       const code = it.menuItem?.station || 'grill';
@@ -56,11 +82,26 @@ export class OrdersService {
       byStation[code].push(it);
     }
     for (const [code, its] of Object.entries(byStation)) {
-      const station = await this.prisma.kitchenStation.findUnique({ where: { restaurantId_code: { restaurantId, code } } });
+      const station = await this.prisma.kitchenStation.findUnique({
+        where: { restaurantId_code: { restaurantId, code } },
+      });
       if (station) {
-        const ticket = await this.prisma.ticket.create({ data: { restaurantId, orderId: order.id, stationId: station.id, status: 'NEW' } });
+        const ticket = await this.prisma.ticket.create({
+          data: {
+            restaurantId,
+            orderId: order.id,
+            stationId: station.id,
+            status: 'NEW',
+          },
+        });
         for (const it of its) {
-          await this.prisma.ticketItem.create({ data: { ticketId: ticket.id, orderItemId: it.id, quantity: it.quantity } });
+          await this.prisma.ticketItem.create({
+            data: {
+              ticketId: ticket.id,
+              orderItemId: it.id,
+              quantity: it.quantity,
+            },
+          });
         }
       }
     }
@@ -79,32 +120,67 @@ export class OrdersService {
         skip,
         take: limit,
       }),
-      this.prisma.order.count({ where: { restaurantId, ...(status ? { status: status as any } : {}) } }),
+      this.prisma.order.count({
+        where: { restaurantId, ...(status ? { status: status as any } : {}) },
+      }),
     ]);
     return { data, total, page, limit };
   }
 
   async findOne(restaurantId: string, id: string) {
-    const o = await this.prisma.order.findFirst({ where: { id, restaurantId }, include: { items: { include: { menuItem: true } }, table: true, notes_list: true } });
+    const o = await this.prisma.order.findFirst({
+      where: { id, restaurantId },
+      include: {
+        items: { include: { menuItem: true } },
+        table: true,
+        notes_list: true,
+      },
+    });
     if (!o) throw new NotFoundException();
     return o;
   }
 
   async updateStatus(restaurantId: string, id: string, status: string) {
     const order = await this.findOne(restaurantId, id);
-    const updated = await this.prisma.order.update({ where: { id }, data: { status: status as any } });
+    const updated = await this.prisma.order.update({
+      where: { id },
+      data: { status: status as any },
+    });
     this.gateway.emitStatusChanged(restaurantId, updated);
     if (status === 'PAID') {
-      const existing = await this.prisma.invoice.findUnique({ where: { orderId: id } });
+      const existing = await this.prisma.invoice.findUnique({
+        where: { orderId: id },
+      });
       if (!existing) {
         const items = order.items || [];
-        const subtotal = items.reduce((s: number, i: any) => s + (i.totalPrice || 0), 0);
+        const subtotal = items.reduce(
+          (s: number, i: any) => s + (i.totalPrice || 0),
+          0,
+        );
         const tax = Math.round(subtotal * 0.1);
         const invoice = await this.prisma.invoice.create({
-          data: { restaurantId, orderId: id, invoiceNumber: `INV-${Date.now()}`, subtotal, tax, total: subtotal + tax, status: 'PAID', paidAt: new Date() },
+          data: {
+            restaurantId,
+            orderId: id,
+            invoiceNumber: `INV-${Date.now()}`,
+            subtotal,
+            tax,
+            total: subtotal + tax,
+            status: 'PAID',
+            paidAt: new Date(),
+          },
         });
         for (const it of items) {
-          await this.prisma.invoiceItem.create({ data: { invoiceId: invoice.id, menuItemId: it.menuItemId, description: it.menuItem?.name || 'Item', quantity: it.quantity, unitPrice: it.unitPrice, total: it.totalPrice } });
+          await this.prisma.invoiceItem.create({
+            data: {
+              invoiceId: invoice.id,
+              menuItemId: it.menuItemId,
+              description: it.menuItem?.name || 'Item',
+              quantity: it.quantity,
+              unitPrice: it.unitPrice,
+              total: it.totalPrice,
+            },
+          });
         }
       }
     }
@@ -113,7 +189,9 @@ export class OrdersService {
 
   async addItem(restaurantId: string, orderId: string, item: any) {
     await this.findOne(restaurantId, orderId);
-    const mi = await this.prisma.menuItem.findUnique({ where: { id: item.menuItemId } });
+    const mi = await this.prisma.menuItem.findUnique({
+      where: { id: item.menuItemId },
+    });
     return this.prisma.orderItem.create({
       data: {
         restaurantId,

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -9,7 +13,18 @@ export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   async findAll(restaurantId: string) {
-    return this.prisma.user.findMany({ where: { restaurantId }, select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true, createdAt: true } });
+    return this.prisma.user.findMany({
+      where: { restaurantId },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
   }
 
   async findOne(restaurantId: string, id: string) {
@@ -33,11 +48,23 @@ export class UsersService {
     const ok = await bcrypt.compare(dto.currentPassword, u.passwordHash);
     if (!ok) throw new BadRequestException('Current password is incorrect');
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);
-    await this.prisma.user.update({ where: { id: u.id }, data: { passwordHash } });
+    await this.prisma.user.update({
+      where: { id: u.id },
+      data: { passwordHash },
+    });
     // Drop all sessions that may have been opened with the old password.
-    await this.prisma.refreshToken.updateMany({ where: { userId: u.id, revoked: false }, data: { revoked: true } });
+    await this.prisma.refreshToken.updateMany({
+      where: { userId: u.id, revoked: false },
+      data: { revoked: true },
+    });
     await this.prisma.auditLog.create({
-      data: { restaurantId: u.restaurantId, userId: u.id, action: 'PASSWORD_CHANGED', entity: 'User', entityId: u.id },
+      data: {
+        restaurantId: u.restaurantId,
+        userId: u.id,
+        action: 'PASSWORD_CHANGED',
+        entity: 'User',
+        entityId: u.id,
+      },
     });
     return { ok: true };
   }
@@ -51,7 +78,10 @@ export class UsersService {
     if (dto.email !== undefined) data.email = dto.email;
     if (dto.avatarUrl !== undefined) data.avatarUrl = dto.avatarUrl;
     if (dto.restaurantId !== undefined) data.restaurantId = dto.restaurantId;
-    const updated = await this.prisma.user.update({ where: { id: u.id }, data });
+    const updated = await this.prisma.user.update({
+      where: { id: u.id },
+      data,
+    });
     const { passwordHash: _pw, ...safe } = updated;
     return safe;
   }

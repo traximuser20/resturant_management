@@ -5,12 +5,21 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 export class TablesService {
   constructor(private prisma: PrismaService) {}
 
-  list(restaurantId: string) { return this.prisma.table.findMany({ where: { restaurantId }, orderBy: { number: 'asc' } }); }
+  list(restaurantId: string) {
+    return this.prisma.table.findMany({
+      where: { restaurantId },
+      orderBy: { number: 'asc' },
+    });
+  }
 
-  create(restaurantId: string, data: any) { return this.prisma.table.create({ data: { ...data, restaurantId } }); }
+  create(restaurantId: string, data: any) {
+    return this.prisma.table.create({ data: { ...data, restaurantId } });
+  }
 
   async findOne(restaurantId: string, id: string) {
-    const t = await this.prisma.table.findFirst({ where: { id, restaurantId } });
+    const t = await this.prisma.table.findFirst({
+      where: { id, restaurantId },
+    });
     if (!t) throw new NotFoundException();
     return t;
   }
@@ -27,12 +36,17 @@ export class TablesService {
 
   async setStatus(restaurantId: string, id: string, status: string) {
     await this.findOne(restaurantId, id);
-    return this.prisma.table.update({ where: { id }, data: { status: status as any } });
+    return this.prisma.table.update({
+      where: { id },
+      data: { status: status as any },
+    });
   }
 
   async merge(restaurantId: string, tableAId: string, tableBId: string) {
     await this.findOne(restaurantId, tableAId);
     await this.findOne(restaurantId, tableBId);
-    return this.prisma.tableMerge.create({ data: { restaurantId, tableAId, tableBId } });
+    return this.prisma.tableMerge.create({
+      data: { restaurantId, tableAId, tableBId },
+    });
   }
 }

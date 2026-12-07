@@ -76,7 +76,6 @@ A successful reset also revokes every live `RefreshToken` for that user and writ
 - `POST /auth/register` now works without a `role` field (`@IsOptional()`), so the default
   `WAITER` role applies as the service already intended.
 - Verified end-to-end against the local Postgres: register → duplicate 409 → lookup tabs →
-  issue token → reset → old password 401 / new password 200 → token reuse 400 → tampered token
-  400.
+  issue token → reset → old password 401 / new password 200 → token reuse 400 → tampered token 400.
 - Production hardening still owed when email lands: remove `delivery: "display"` from the response,
   and add a rate limit scoped specifically to `/auth/forgot/*`.

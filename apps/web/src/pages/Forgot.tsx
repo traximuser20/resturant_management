@@ -126,9 +126,15 @@ export default function Forgot() {
 
       <div className="relative w-full max-w-md px-6 animate-slide-up">
         <div className="text-center mb-8">
-          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl" />
+          <img
+            src="/logo.svg"
+            alt="logo"
+            className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl"
+          />
           <h1 className="text-4xl font-extrabold tracking-tight gradient-text">Account recovery</h1>
-          <p className="text-gray-500 dark:text-slate-400 mt-2">Recover your Restaurant ID, email or password</p>
+          <p className="text-gray-500 dark:text-slate-400 mt-2">
+            Recover your Restaurant ID, email or password
+          </p>
         </div>
 
         <div className="glass-strong p-6 space-y-5">
@@ -152,7 +158,9 @@ export default function Forgot() {
             ))}
           </div>
 
-          <p className="text-xs text-gray-400 dark:text-slate-500 -mt-1">{TABS.find((t) => t.id === tab)?.blurb}</p>
+          <p className="text-xs text-gray-400 dark:text-slate-500 -mt-1">
+            {TABS.find((t) => t.id === tab)?.blurb}
+          </p>
 
           {error && (
             <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">
@@ -189,11 +197,17 @@ export default function Forgot() {
                       className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-white/60 dark:border-slate-800"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">{r.name}</p>
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
+                          {r.name}
+                        </p>
                         <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{r.id}</p>
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <button type="button" className="btn-secondary text-xs" onClick={() => copy(r.id, 'Restaurant ID')}>
+                        <button
+                          type="button"
+                          className="btn-secondary text-xs"
+                          onClick={() => copy(r.id, 'Restaurant ID')}
+                        >
                           Copy
                         </button>
                         <button
@@ -259,8 +273,14 @@ export default function Forgot() {
                       key={em}
                       className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-white/60 dark:border-slate-800"
                     >
-                      <span className="text-sm text-slate-700 dark:text-slate-200 truncate">{em}</span>
-                      <button type="button" className="btn-secondary text-xs shrink-0" onClick={() => copy(em, 'Email')}>
+                      <span className="text-sm text-slate-700 dark:text-slate-200 truncate">
+                        {em}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-secondary text-xs shrink-0"
+                        onClick={() => copy(em, 'Email')}
+                      >
                         Copy
                       </button>
                     </div>
@@ -276,7 +296,9 @@ export default function Forgot() {
               {resetDone ? (
                 <div className="space-y-4 text-center">
                   <div className="text-3xl">🎉</div>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">Your password has been updated.</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    Your password has been updated.
+                  </p>
                   <button className="btn-primary w-full" onClick={() => navigate('/login')}>
                     Back to Sign In
                   </button>
@@ -308,7 +330,8 @@ export default function Forgot() {
                 <form onSubmit={doReset} className="space-y-4">
                   <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/50 border border-amber-300/70 dark:border-amber-800">
                     <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">
-                      ⚠️ No email/SMS provider is configured, so your one-time reset code is shown here.
+                      ⚠️ No email/SMS provider is configured, so your one-time reset code is shown
+                      here.
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <code className="flex-1 min-w-0 text-[11px] font-mono break-all text-slate-700 dark:text-slate-200">

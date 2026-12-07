@@ -10,7 +10,10 @@ import { PrismaModule } from '../../prisma/prisma.module.js';
   imports: [
     PrismaModule,
     PassportModule,
-    JwtModule.register({ secret: process.env.JWT_SECRET || 'dev-secret-change-me', signOptions: { expiresIn: '15m' } }),
+    JwtModule.register({
+      secret: process.env.JWT_SECRET || 'dev-secret-change-me',
+      signOptions: { expiresIn: '15m' },
+    }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

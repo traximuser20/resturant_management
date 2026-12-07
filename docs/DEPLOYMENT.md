@@ -66,10 +66,10 @@ assets are served correctly while client-side routes fall back to `index.html`.
 
 ### Required Vercel environment variables
 
-| Variable | Environment | Purpose |
-| --- | --- | --- |
-| `VITE_API_URL` | Production | Base URL of the deployed API, e.g. `https://<api-host>/api`. Used by the axios client and WebSocket. |
-| `VITE_API_URL` | Preview | Same, or a preview API URL. |
+| Variable       | Environment | Purpose                                                                                              |
+| -------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL` | Production  | Base URL of the deployed API, e.g. `https://<api-host>/api`. Used by the axios client and WebSocket. |
+| `VITE_API_URL` | Preview     | Same, or a preview API URL.                                                                          |
 
 The login form never prefills credentials: email, password and Restaurant ID start
 empty, and there are no `VITE_DEMO_*` variables (remove any you still have — Vite only
@@ -83,22 +83,22 @@ unusable in production.
 
 **Live URL:** <https://resturant-management-api.vercel.app/api/health>
 
-| Setting | Value |
-| --- | --- |
-| Vercel project | `resturant-management-api` (separate from the web project) |
-| Root Directory | `apps/api` |
+| Setting          | Value                                                                        |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Vercel project   | `resturant-management-api` (separate from the web project)                   |
+| Root Directory   | `apps/api`                                                                   |
 | Framework Preset | **NestJS** (Vercel detects Vite from devDependencies if left on auto-detect) |
-| Database | Neon Postgres via Vercel Marketplace (env vars injected automatically) |
+| Database         | Neon Postgres via Vercel Marketplace (env vars injected automatically)       |
 
 The API project is linked to the GitHub repo, so every push to `master` deploys it.
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Neon pooled connection string (injected by the Neon integration). |
-| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Token signing secrets — generate with `openssl rand -hex 32`. |
-| `CORS_ORIGIN` | Comma-separated allowlist, must include `https://resturant-management-two.vercel.app`. |
+| Variable                           | Purpose                                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                     | Neon pooled connection string (injected by the Neon integration).                      |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Token signing secrets — generate with `openssl rand -hex 32`.                          |
+| `CORS_ORIGIN`                      | Comma-separated allowlist, must include `https://resturant-management-two.vercel.app`. |
 
 ### Module system
 
@@ -125,11 +125,11 @@ Use the **unpooled** URL for migrations; the app itself uses the pooled one.
 
 Add these under **Settings → Secrets and variables → Actions** for the repository:
 
-| Secret | Value | Used by |
-| --- | --- | --- |
-| `VERCEL_TOKEN` | Vercel access token (`vercel whoami` / account settings → Tokens) | Web deploy job. |
-| `VERCEL_ORG_ID` | Vercel team/user ID (`vercel org ls` or the value from the Vercel dashboard project settings). | Web deploy job. |
-| `VERCEL_PROJECT_ID` | Vercel project ID (`vercel project ls` or dashboard project settings). | Web deploy job. |
+| Secret              | Value                                                                                          | Used by         |
+| ------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| `VERCEL_TOKEN`      | Vercel access token (`vercel whoami` / account settings → Tokens)                              | Web deploy job. |
+| `VERCEL_ORG_ID`     | Vercel team/user ID (`vercel org ls` or the value from the Vercel dashboard project settings). | Web deploy job. |
+| `VERCEL_PROJECT_ID` | Vercel project ID (`vercel project ls` or dashboard project settings).                         | Web deploy job. |
 
 The GitHub Container Registry push uses the automatically-provided `GITHUB_TOKEN`, so no
 secret is needed for the API image build/push.

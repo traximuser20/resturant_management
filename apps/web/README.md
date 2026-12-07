@@ -34,12 +34,12 @@ there is no Vite proxy.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite dev server with HMR (:5173) |
-| `npm run build` | Type-check + production build |
-| `npm run preview` | Serve the production build |
-| `npm run lint` | oxlint (currently clean, 3 warnings) |
+| Command           | What it does                         |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Vite dev server with HMR (:5173)     |
+| `npm run build`   | Type-check + production build        |
+| `npm run preview` | Serve the production build           |
+| `npm run lint`    | oxlint (currently clean, 3 warnings) |
 
 ## Structure
 

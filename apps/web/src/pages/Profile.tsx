@@ -71,7 +71,10 @@ export default function Profile() {
       setPwOld(old);
       setSaving(true);
       try {
-        const res = await api.patch('/users/me/password', { currentPassword: old, newPassword: pwNew });
+        const res = await api.patch('/users/me/password', {
+          currentPassword: old,
+          newPassword: pwNew,
+        });
         if (res.data?.ok) {
           // Password already updated server-side -> ask for verification via popup.
           setVerifyOpen(true);
@@ -91,7 +94,13 @@ export default function Profile() {
     // No password fields -> plain profile save.
     setSaving(true);
     try {
-      const res = await api.patch('/users/me', { firstName, lastName, email, restaurantId, avatarUrl });
+      const res = await api.patch('/users/me', {
+        firstName,
+        lastName,
+        email,
+        restaurantId,
+        avatarUrl,
+      });
       const user = res.data;
       void user;
       toast.success('Profile updated', 'Your changes were saved.');
@@ -135,10 +144,18 @@ export default function Profile() {
       <div className="absolute -bottom-32 -right-24 w-96 h-96 bg-fuchsia-400/30 dark:bg-fuchsia-500/20 rounded-full blur-3xl animate-float-delayed pointer-events-none" />
       <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-sky-400/25 dark:bg-sky-500/15 rounded-full blur-3xl animate-glow-breathe pointer-events-none" />
 
-      <div className="relative w-full max-w-2xl px-6 animate-slide-up">
-        <form onSubmit={save} className="glass-strong rounded-3xl overflow-hidden border border-white/60 dark:border-white/10">
-          {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
-
+      <div className="relative w-full max-w-5xl px-6 animate-slide-up">
+        {error && (
+          <div className="max-w-5xl mx-auto mb-4">
+            <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">
+              {error}
+            </div>
+          </div>
+        )}
+        <form
+          onSubmit={save}
+          className="grid lg:grid-cols-2 gap-0 rounded-3xl overflow-hidden glass-strong border border-white/60 dark:border-white/10"
+        >
           <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-indigo-700 dark:from-indigo-700 dark:via-fuchsia-800 dark:to-indigo-900 px-8 py-10 sm:px-10 text-center">
             <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
@@ -161,9 +178,26 @@ export default function Profile() {
               <p className="text-white text-lg font-bold">{fullName}</p>
               <label className="mt-5 block">
                 <div className="relative h-32 rounded-2xl border-2 border-dashed border-white/40 bg-white/10 hover:bg-white/20 transition flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
-                  <input className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" accept="image/*" onChange={onFile} />
+                  <input
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    type="file"
+                    accept="image/*"
+                    onChange={onFile}
+                  />
                   <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <svg
+                      className="w-4 h-4 text-white"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
                   </span>
                   <span className="text-white text-xs font-semibold">Click to upload photo</span>
                   <span className="text-white/60 text-[11px]">PNG or JPG</span>
@@ -172,50 +206,133 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="p-8 sm:p-10 space-y-6">
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">First name</span>
-              <TextInput icon="user" className="mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Last name</span>
-              <TextInput icon="user" className="mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-            </label>
-          </div>
-
-          <label className="block">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Email</span>
-            <TextInput icon="mail" className="mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-
-          <label className="block">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Restaurant ID</span>
-            <TextInput icon="store" className="mt-1" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} required />
-          </label>
-
-          <div className="pt-6 rounded-2xl border border-white/60 dark:border-white/10 bg-white/40 dark:bg-white/5 p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </span>
-              <p className="text-sm font-semibold">Change password</p>
-            </div>
+          <div className="p-8 sm:p-10 space-y-6 lg:border-l lg:border-white/10 dark:lg:border-white/10">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextInput icon="lock" togglePassword className="mt-1 sm:col-span-2" type="password" placeholder="Current Password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} autoComplete="current-password" required />
-              <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="New Password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} autoComplete="new-password" minLength={6} required />
-              <TextInput icon="lock" togglePassword className="mt-1" type="password" placeholder="Confirm New Password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} autoComplete="new-password" minLength={6} required />
+              <label className="block">
+                <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                  First name
+                </span>
+                <TextInput
+                  icon="user"
+                  className="mt-1"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                  Last name
+                </span>
+                <TextInput
+                  icon="user"
+                  className="mt-1"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  required
+                />
+              </label>
             </div>
-          </div>
 
-          <button disabled={saving} className="btn-primary w-full py-3 text-base font-semibold rounded-2xl disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save Changes'}
-          </button>
+            <label className="block">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Email</span>
+              <TextInput
+                icon="mail"
+                className="mt-1"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
 
-          <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
-            <button type="button" onClick={() => navigate('/login')} className="text-indigo-500 hover:underline">Back to sign in</button>
-          </p>
+            <label className="block">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Restaurant ID
+              </span>
+              <TextInput
+                icon="store"
+                className="mt-1"
+                value={restaurantId}
+                onChange={(e) => setRestaurantId(e.target.value)}
+                required
+              />
+            </label>
+
+            <div className="pt-6 rounded-2xl border border-white/60 dark:border-white/10 bg-white/40 dark:bg-white/5 p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+                <p className="text-sm font-semibold">Change password</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <TextInput
+                  icon="lock"
+                  togglePassword
+                  className="mt-1 sm:col-span-2"
+                  type="password"
+                  placeholder="Current Password"
+                  value={pwCurrent}
+                  onChange={(e) => setPwCurrent(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <TextInput
+                  icon="lock"
+                  togglePassword
+                  className="mt-1"
+                  type="password"
+                  placeholder="New Password"
+                  value={pwNew}
+                  onChange={(e) => setPwNew(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                />
+                <TextInput
+                  icon="lock"
+                  togglePassword
+                  className="mt-1"
+                  type="password"
+                  placeholder="Confirm New Password"
+                  value={pwConfirm}
+                  onChange={(e) => setPwConfirm(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              disabled={saving}
+              className="btn-primary w-full py-3 text-base font-semibold rounded-2xl disabled:opacity-50"
+            >
+              {saving ? 'Saving…' : 'Save Changes'}
+            </button>
+
+            <p className="text-xs text-gray-400 dark:text-slate-500 text-center">
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="text-indigo-500 hover:underline"
+              >
+                Back to sign in
+              </button>
+            </p>
           </div>
         </form>
 
@@ -224,9 +341,15 @@ export default function Profile() {
             <div className="glass-strong w-full max-w-sm p-6 space-y-4 rounded-3xl animate-pop">
               <div>
                 <h2 className="text-xl font-bold">Verify password</h2>
-                <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Confirm your new password to finish the update.</p>
+                <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
+                  Confirm your new password to finish the update.
+                </p>
               </div>
-              {verifyError && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{verifyError}</div>}
+              {verifyError && (
+                <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">
+                  {verifyError}
+                </div>
+              )}
               <TextInput
                 icon="lock"
                 togglePassword
@@ -236,8 +359,20 @@ export default function Profile() {
                 onChange={(e) => setVerifyValue(e.target.value)}
                 autoComplete="new-password"
               />
-              <button disabled={saving} onClick={submitVerify} className="btn-primary w-full disabled:opacity-50">Verify &amp; Update</button>
-              <button type="button" onClick={() => setVerifyOpen(false)} className="btn-secondary w-full disabled:opacity-50">Cancel</button>
+              <button
+                disabled={saving}
+                onClick={submitVerify}
+                className="btn-primary w-full disabled:opacity-50"
+              >
+                Verify &amp; Update
+              </button>
+              <button
+                type="button"
+                onClick={() => setVerifyOpen(false)}
+                className="btn-secondary w-full disabled:opacity-50"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         )}

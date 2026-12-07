@@ -3,6 +3,7 @@
 Build a professional, production-ready Restaurant Management System with a beautiful, modern UI and a robust backend. Use the following stack and deliver a deployable project with CI/CD via Docker.
 
 ## Tech Stack
+
 - **Backend**: NestJS (TypeScript), REST + WebSocket (real-time orders/KDS), Prisma ORM, PostgreSQL, JWT auth, RBAC (admin, manager, waiter, chef, cashier), Swagger/OpenAPI docs.
 - **Frontend**: React 18 + TypeScript, Vite, TailwindCSS, shadcn/ui, React Router, TanStack Query, Zustand, React Hook Form + Zod, Recharts, Socket.IO client.
 - **Database**: PostgreSQL 16 with migrations, seed data, and Row-Level Security where appropriate.
@@ -10,6 +11,7 @@ Build a professional, production-ready Restaurant Management System with a beaut
 - **Quality**: ESLint, Prettier, Jest (unit/integration), Supertest, Playwright E2E, Husky + lint-staged, conventional commits.
 
 ## Core Modules (implement all)
+
 1. **Auth & Users**: register/login, roles, password reset, refresh tokens.
 2. **Menu Management**: categories, items, variants, modifiers, availability, image upload (S3-compatible).
 3. **Tables & Floor Plan**: table CRUD, status (free/occupied/reserved), merge/split, QR code ordering per table.
@@ -24,6 +26,7 @@ Build a professional, production-ready Restaurant Management System with a beaut
 12. **Notifications**: email/SMS/push for order status, reservations, low stock.
 
 ## Non-Functional Requirements
+
 - Responsive, accessible (WCAG 2.1 AA), dark/light theme, i18n (EN + one more).
 - Multi-tenant ready (restaurantId scoping).
 - Audit logs for sensitive actions.
@@ -32,6 +35,7 @@ Build a professional, production-ready Restaurant Management System with a beaut
 - Seed script with demo restaurant, menu, tables, users.
 
 ## Deliverables
+
 - Monorepo: `apps/api` (NestJS), `apps/web` (React), `packages/shared` (types/DTOs).
 - `docker-compose.yml` (dev) + `docker-compose.prod.yml`.
 - `Dockerfile` multi-stage for both apps.
@@ -40,6 +44,7 @@ Build a professional, production-ready Restaurant Management System with a beaut
 - Postman/Insomnia collection export.
 
 ## Execution Plan (use subagents & skills)
+
 1. Scaffold monorepo and Docker baseline.
 2. Implement backend modules one by one with TDD (unit + integration).
 3. Implement frontend with reusable components and pages.

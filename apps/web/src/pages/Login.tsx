@@ -11,7 +11,9 @@ export default function Login() {
   // thing carried over is a Restaurant ID recovered on /forgot (sessionStorage).
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [restaurantId, setRestaurantId] = useState(sessionStorage.getItem('recover:restaurantId') || '');
+  const [restaurantId, setRestaurantId] = useState(
+    sessionStorage.getItem('recover:restaurantId') || '',
+  );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -46,15 +48,47 @@ export default function Login() {
 
       <div className="relative w-full max-w-md px-6 animate-slide-up">
         <div className="text-center mb-8">
-          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl" />
+          <img
+            src="/logo.svg"
+            alt="logo"
+            className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl"
+          />
           <h1 className="text-4xl font-extrabold tracking-tight gradient-text">Resto Manager</h1>
           <p className="text-gray-500 dark:text-slate-400 mt-2">Sign in to your restaurant</p>
         </div>
         <form onSubmit={submit} className="glass-strong p-8 space-y-4">
-          {error && <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">{error}</div>}
-          <TextInput icon="store" placeholder="Restaurant ID" value={restaurantId} onChange={(e) => setRestaurantId(e.target.value)} autoComplete="off" required />
-          <TextInput icon="mail" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
-          <TextInput icon="lock" togglePassword type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          {error && (
+            <div className="bg-red-50/90 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-sm p-3 rounded-xl animate-pop backdrop-blur">
+              {error}
+            </div>
+          )}
+          <TextInput
+            icon="store"
+            placeholder="Restaurant ID"
+            value={restaurantId}
+            onChange={(e) => setRestaurantId(e.target.value)}
+            autoComplete="off"
+            required
+          />
+          <TextInput
+            icon="mail"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
+            required
+          />
+          <TextInput
+            icon="lock"
+            togglePassword
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
           <button disabled={loading} className="btn-primary w-full disabled:opacity-50">
             {loading ? 'Signing in…' : 'Sign In'}
           </button>

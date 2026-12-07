@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { OrdersService } from './orders.service.js';
 import { CreateOrderDto } from './dto/order.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -14,24 +25,52 @@ export class OrdersController {
   constructor(private svc: OrdersService) {}
 
   @Post()
-  create(@Request() req: any, @Body() body: CreateOrderDto) { return this.svc.create(req.user.restaurantId, body); }
+  create(@Request() req: any, @Body() body: CreateOrderDto) {
+    return this.svc.create(req.user.restaurantId, body);
+  }
 
   @Get()
-  list(@Request() req: any, @Query('status') status?: string, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.svc.list(req.user.restaurantId, status, page ? +page : 1, limit ? +limit : 20);
+  list(
+    @Request() req: any,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.svc.list(
+      req.user.restaurantId,
+      status,
+      page ? +page : 1,
+      limit ? +limit : 20,
+    );
   }
 
   @Get(':id')
-  get(@Request() req: any, @Param('id') id: string) { return this.svc.findOne(req.user.restaurantId, id); }
+  get(@Request() req: any, @Param('id') id: string) {
+    return this.svc.findOne(req.user.restaurantId, id);
+  }
 
   @Patch(':id/status')
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MANAGER', 'WAITER', 'CHEF', 'CASHIER')
-  status(@Request() req: any, @Param('id') id: string, @Body('status') status: string) { return this.svc.updateStatus(req.user.restaurantId, id, status); }
+  status(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body('status') status: string,
+  ) {
+    return this.svc.updateStatus(req.user.restaurantId, id, status);
+  }
 
   @Post(':id/items')
-  addItem(@Request() req: any, @Param('id') id: string, @Body() body: any) { return this.svc.addItem(req.user.restaurantId, id, body); }
+  addItem(@Request() req: any, @Param('id') id: string, @Body() body: any) {
+    return this.svc.addItem(req.user.restaurantId, id, body);
+  }
 
   @Delete(':id/items/:itemId')
-  removeItem(@Request() req: any, @Param('id') id: string, @Param('itemId') itemId: string) { return this.svc.removeItem(req.user.restaurantId, id, itemId); }
+  removeItem(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+  ) {
+    return this.svc.removeItem(req.user.restaurantId, id, itemId);
+  }
 }

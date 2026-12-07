@@ -1,4 +1,11 @@
-import { Controller, Post, Body, HttpCode, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -36,14 +43,18 @@ export class AuthController {
 
   @Post('forgot/restaurant-id')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Recover the restaurant ID(s) tied to an email address' })
+  @ApiOperation({
+    summary: 'Recover the restaurant ID(s) tied to an email address',
+  })
   forgotRestaurantId(@Body() dto: ForgotRestaurantIdDto) {
     return this.auth.recoverRestaurantIds(dto.email);
   }
 
   @Post('forgot/email')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Recover the login email(s) of a restaurant staff member by name' })
+  @ApiOperation({
+    summary: 'Recover the login email(s) of a restaurant staff member by name',
+  })
   forgotEmail(@Body() dto: ForgotEmailDto) {
     return this.auth.recoverEmails(dto);
   }

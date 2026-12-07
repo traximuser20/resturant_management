@@ -38,13 +38,13 @@
 Most restaurant demos stop at a CRUD form. This one is built around the three things that
 actually break a service floor:
 
-| 🎯 The problem | 🛠️ What this system does |
-|---|---|
-| **The ticket is the truth** | Orders fan out over Socket.IO the instant they change — the KDS board, the POS list and the table view all move together, no refresh. |
-| **The kitchen is a queue, not a chat** | Station routing (grill / bar / dessert), bump-to-complete, and prep-time metrics captured on every bump. |
-| **Money must never drift** | Every amount is stored as **integer cents** — no floating point ever touches a total (ADR-0001). |
-| **One database, many restaurants** | Every table carries `restaurantId`; every query filters on it. Tenancy is a habit, not a feature flag. |
-| **Roles actually gate** | `ADMIN · MANAGER · WAITER · CHEF · CASHIER` with `@Roles()` on every mutation, enforced by `RolesGuard`. |
+| 🎯 The problem                         | 🛠️ What this system does                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **The ticket is the truth**            | Orders fan out over Socket.IO the instant they change — the KDS board, the POS list and the table view all move together, no refresh. |
+| **The kitchen is a queue, not a chat** | Station routing (grill / bar / dessert), bump-to-complete, and prep-time metrics captured on every bump.                              |
+| **Money must never drift**             | Every amount is stored as **integer cents** — no floating point ever touches a total (ADR-0001).                                      |
+| **One database, many restaurants**     | Every table carries `restaurantId`; every query filters on it. Tenancy is a habit, not a feature flag.                                |
+| **Roles actually gate**                | `ADMIN · MANAGER · WAITER · CHEF · CASHIER` with `@Roles()` on every mutation, enforced by `RolesGuard`.                              |
 
 ---
 
@@ -70,23 +70,23 @@ cd ../..
 npm run dev
 ```
 
-| Service | URL |
-|---|---|
-| 🌐 Web app | http://localhost:5173 |
-| 🔌 API | http://localhost:3000/api |
-| 📚 Swagger UI | http://localhost:3000/docs |
-| ❤️ Health | http://localhost:3000/api/health |
+| Service       | URL                              |
+| ------------- | -------------------------------- |
+| 🌐 Web app    | http://localhost:5173            |
+| 🔌 API        | http://localhost:3000/api        |
+| 📚 Swagger UI | http://localhost:3000/docs       |
+| ❤️ Health     | http://localhost:3000/api/health |
 
 ### 🔑 Demo credentials
 
 Seeded by `apps/api/prisma/seed.ts` — restaurant slug **`demo`**:
 
-| Role | Email | Password |
-|---|---|---|
-| 👑 Admin | `admin@demo.com` | `admin123` |
+| Role       | Email              | Password   |
+| ---------- | ------------------ | ---------- |
+| 👑 Admin   | `admin@demo.com`   | `admin123` |
 | 🗂️ Manager | `manager@demo.com` | `admin123` |
-| 🧑‍🍳 Waiter | `waiter@demo.com` | `admin123` |
-| 🔥 Chef | `chef@demo.com` | `admin123` |
+| 🧑‍🍳 Waiter  | `waiter@demo.com`  | `admin123` |
+| 🔥 Chef    | `chef@demo.com`    | `admin123` |
 | 💵 Cashier | `cashier@demo.com` | `admin123` |
 
 <sub>⚠️ Development seed only — change before anything resembling production.</sub>
@@ -118,20 +118,20 @@ restaurant_management/
 
 ### 🧩 The 12 modules
 
-| # | Module | What it owns | Status |
-|:-:|---|---|---|
-| 1 | **🔐 Auth & Users** | register · login · refresh rotation · logout · `RolesGuard` RBAC · audit on login | ✅ |
-| 2 | **🍽️ Menu** | categories · items · modifiers · availability toggle · soft delete | ✅ |
-| 3 | **🪑 Tables & Floor** | table CRUD · status (free/occupied/reserved/cleaning) · merge | ✅ |
-| 4 | **🧾 Orders** | dine-in / takeaway / delivery · cart add-remove · full status flow · pagination | ✅ |
-| 5 | **👨‍🍳 Kitchen Display** | stations · tickets · bump/complete · prep-time metrics · realtime | ✅ |
-| 6 | **📅 Reservations** | booking CRUD · availability · waitlist | ✅ |
-| 7 | **📦 Inventory** | ingredients · recipes (BOM) · stock movements · suppliers · POs · receive | ✅ |
-| 8 | **💳 Billing** | invoices · payments · discounts · coupon validation · tips | ✅ |
-| 9 | **👥 Staff** | shifts · clock in/out · attendance · payroll | ✅ |
-| 10 | **📊 Reports** | sales summary · top items · sales by hour | ✅ |
-| 11 | **🤝 Customer CRM** | profiles · order history · loyalty points · reviews | ✅ |
-| 12 | **🔔 Notifications** | in-app notification feed · mark-as-read | ✅ |
+|  #  | Module                 | What it owns                                                                      | Status |
+| :-: | ---------------------- | --------------------------------------------------------------------------------- | ------ |
+|  1  | **🔐 Auth & Users**    | register · login · refresh rotation · logout · `RolesGuard` RBAC · audit on login | ✅     |
+|  2  | **🍽️ Menu**            | categories · items · modifiers · availability toggle · soft delete                | ✅     |
+|  3  | **🪑 Tables & Floor**  | table CRUD · status (free/occupied/reserved/cleaning) · merge                     | ✅     |
+|  4  | **🧾 Orders**          | dine-in / takeaway / delivery · cart add-remove · full status flow · pagination   | ✅     |
+|  5  | **👨‍🍳 Kitchen Display** | stations · tickets · bump/complete · prep-time metrics · realtime                 | ✅     |
+|  6  | **📅 Reservations**    | booking CRUD · availability · waitlist                                            | ✅     |
+|  7  | **📦 Inventory**       | ingredients · recipes (BOM) · stock movements · suppliers · POs · receive         | ✅     |
+|  8  | **💳 Billing**         | invoices · payments · discounts · coupon validation · tips                        | ✅     |
+|  9  | **👥 Staff**           | shifts · clock in/out · attendance · payroll                                      | ✅     |
+| 10  | **📊 Reports**         | sales summary · top items · sales by hour                                         | ✅     |
+| 11  | **🤝 Customer CRM**    | profiles · order history · loyalty points · reviews                               | ✅     |
+| 12  | **🔔 Notifications**   | in-app notification feed · mark-as-read                                           | ✅     |
 
 > 🚧 Planned, **not yet built**: QR table ordering, Stripe payments, receipt PDF,
 > CSV/PDF exports, S3 image upload, email/SMS delivery, Redis-backed queues. See [Project status](#-project-status).
@@ -181,65 +181,69 @@ Base URL `http://localhost:3000/api` · interactive docs at **`/docs`** · auth 
 <details>
 <summary><b>🔐 Auth</b> — <code>/auth</code></summary>
 
-| Method | Path | Notes |
-|---|---|---|
-| POST | `/auth/register` | creates user (admin/manager seeded) |
-| POST | `/auth/login` | → `{ accessToken, refreshToken, user }` |
-| POST | `/auth/refresh` | rotates the refresh token |
-| POST | `/auth/logout` | revokes all refresh tokens |
+| Method | Path             | Notes                                   |
+| ------ | ---------------- | --------------------------------------- |
+| POST   | `/auth/register` | creates user (admin/manager seeded)     |
+| POST   | `/auth/login`    | → `{ accessToken, refreshToken, user }` |
+| POST   | `/auth/refresh`  | rotates the refresh token               |
+| POST   | `/auth/logout`   | revokes all refresh tokens              |
+
 </details>
 
 <details>
 <summary><b>🍽️ Menu · 🪑 Tables · 🧾 Orders · 👨‍🍳 KDS</b></summary>
 
-| Area | Endpoints |
-|---|---|
-| Menu | `GET/POST/PATCH/DELETE /menu/categories`, `GET/POST/PATCH/DELETE /menu/items`, `PATCH /menu/items/:id/availability` |
-| Tables | `GET/POST/PATCH/DELETE /tables`, `PATCH /tables/:id/status`, `POST /tables/merge` |
-| Orders | `POST /orders`, `GET /orders` *(paginated)*, `GET /orders/:id`, `PATCH /orders/:id/status`, `POST /orders/:id/items`, `DELETE /orders/:id/items/:itemId` |
-| KDS | `GET/POST /kds/stations`, `GET/POST /kds/tickets`, `PATCH /kds/tickets/:id/status` |
+| Area   | Endpoints                                                                                                                                                |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu   | `GET/POST/PATCH/DELETE /menu/categories`, `GET/POST/PATCH/DELETE /menu/items`, `PATCH /menu/items/:id/availability`                                      |
+| Tables | `GET/POST/PATCH/DELETE /tables`, `PATCH /tables/:id/status`, `POST /tables/merge`                                                                        |
+| Orders | `POST /orders`, `GET /orders` _(paginated)_, `GET /orders/:id`, `PATCH /orders/:id/status`, `POST /orders/:id/items`, `DELETE /orders/:id/items/:itemId` |
+| KDS    | `GET/POST /kds/stations`, `GET/POST /kds/tickets`, `PATCH /kds/tickets/:id/status`                                                                       |
+
 </details>
 
 <details>
 <summary><b>📅 Reservations · 📦 Inventory · 💳 Billing</b></summary>
 
-| Area | Endpoints |
-|---|---|
-| Reservations | `GET/POST/PATCH/DELETE /reservations`, `GET/POST /reservations/waitlist` |
-| Inventory | `GET/POST/PATCH/DELETE /inventory/ingredients`, `POST /inventory/ingredients/:id/adjust`, `GET/POST /inventory/suppliers`, `GET/POST /inventory/purchase-orders`, `POST /inventory/purchase-orders/:id/receive`, `GET/POST /inventory/recipes` |
-| Billing | `GET/POST /billing/invoices`, `GET /billing/invoices/:id`, `POST /billing/invoices/:id/payments`, `GET/POST /billing/discounts`, `GET/POST /billing/coupons`, `POST /billing/coupons/validate` |
+| Area         | Endpoints                                                                                                                                                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reservations | `GET/POST/PATCH/DELETE /reservations`, `GET/POST /reservations/waitlist`                                                                                                                                                                       |
+| Inventory    | `GET/POST/PATCH/DELETE /inventory/ingredients`, `POST /inventory/ingredients/:id/adjust`, `GET/POST /inventory/suppliers`, `GET/POST /inventory/purchase-orders`, `POST /inventory/purchase-orders/:id/receive`, `GET/POST /inventory/recipes` |
+| Billing      | `GET/POST /billing/invoices`, `GET /billing/invoices/:id`, `POST /billing/invoices/:id/payments`, `GET/POST /billing/discounts`, `GET/POST /billing/coupons`, `POST /billing/coupons/validate`                                                 |
+
 </details>
 
 <details>
 <summary><b>👥 Staff · 📊 Reports · 🤝 CRM · 🔔 Notifications</b></summary>
 
-| Area | Endpoints |
-|---|---|
-| Staff | `GET/POST/PATCH /staff/shifts`, `GET /staff/attendance`, `POST /staff/attendance/clock-in`, `POST /staff/attendance/:id/clock-out`, `GET/POST /staff/payroll` |
-| Reports | `GET /reports/sales-summary`, `GET /reports/top-items`, `GET /reports/sales-by-hour` |
-| CRM | `GET/POST/PATCH/DELETE /crm/customers`, `GET /crm/customers/:id/orders`, `POST /crm/customers/:id/loyalty`, `GET/POST /crm/reviews` |
-| Notifications | `GET /notifications`, `POST /notifications`, `PATCH /notifications/:id/read` |
-| Users · Health | `GET/PATCH/DELETE /users`, `GET /users/:id` · `GET /health` |
+| Area           | Endpoints                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Staff          | `GET/POST/PATCH /staff/shifts`, `GET /staff/attendance`, `POST /staff/attendance/clock-in`, `POST /staff/attendance/:id/clock-out`, `GET/POST /staff/payroll` |
+| Reports        | `GET /reports/sales-summary`, `GET /reports/top-items`, `GET /reports/sales-by-hour`                                                                          |
+| CRM            | `GET/POST/PATCH/DELETE /crm/customers`, `GET /crm/customers/:id/orders`, `POST /crm/customers/:id/loyalty`, `GET/POST /crm/reviews`                           |
+| Notifications  | `GET /notifications`, `POST /notifications`, `PATCH /notifications/:id/read`                                                                                  |
+| Users · Health | `GET/PATCH/DELETE /users`, `GET /users/:id` · `GET /health`                                                                                                   |
+
 </details>
 
 ---
 
 ## 🎨 The frontend
 
-| Screen | Highlights |
-|---|---|
-| 🔐 **Login** | protected routes, clean 401 → logout interceptor |
-| 📊 **Dashboard** | stat cards with skeleton loaders, Recharts trends |
-| 🍽️ **Menu** | categories · items · availability toggle |
-| 🧾 **Orders** | cart builder, realtime `order:*` invalidation, paginated list |
-| 👨‍🍳 **KDS** | station filter, aging tickets, one-tap bump |
-| 🪑 **Tables** | status colouring, merge |
-| 📅 **Reservations** | booking form + waitlist |
-| 📦 **Inventory** | low-stock filter, stock adjust, suppliers & POs |
-| 💳 **Billing** | invoice → payment → coupon validation |
-| 👥 **Staff** | shifts, clock-in/out, payroll |
-| 🤝 **CRM** | customers, loyalty, reviews |
-| 📊 **Reports** | Recharts dashboards |
+| Screen              | Highlights                                                    |
+| ------------------- | ------------------------------------------------------------- |
+| 🔐 **Login**        | protected routes, clean 401 → logout interceptor              |
+| 📊 **Dashboard**    | stat cards with skeleton loaders, Recharts trends             |
+| 🍽️ **Menu**         | categories · items · availability toggle                      |
+| 🧾 **Orders**       | cart builder, realtime `order:*` invalidation, paginated list |
+| 👨‍🍳 **KDS**          | station filter, aging tickets, one-tap bump                   |
+| 🪑 **Tables**       | status colouring, merge                                       |
+| 📅 **Reservations** | booking form + waitlist                                       |
+| 📦 **Inventory**    | low-stock filter, stock adjust, suppliers & POs               |
+| 💳 **Billing**      | invoice → payment → coupon validation                         |
+| 👥 **Staff**        | shifts, clock-in/out, payroll                                 |
+| 🤝 **CRM**          | customers, loyalty, reviews                                   |
+| 📊 **Reports**      | Recharts dashboards                                           |
 
 **Design system:** Tailwind + a dark/light theme toggle persisted in `localStorage`,
 hand-rolled **EN / ES** i18n, a toast system (no more `alert()`), `ErrorBoundary`, and skeleton loaders.
@@ -251,17 +255,17 @@ State lives in **Redux Toolkit** (auth / theme / lang slices); server state live
 
 Run everything from the **repo root**:
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | API (watch) + web (Vite) side by side via `concurrently` |
-| `npm run dev:api` / `npm run dev:web` | one at a time |
-| `npm run build` | build all workspaces |
-| `npm run test` | API unit tests (Vitest) |
-| `npm run test:e2e` | API e2e via Vitest (Postgres required) — ✅ works now |
-| `npm run lint` | oxlint for api + web workspaces — ✅ works now (0 errors) |
-| `npm run format` | Prettier write |
-| `npx prisma migrate dev` | *(in `apps/api`)* create/apply migration |
-| `npx prisma db seed` | *(in `apps/api`)* seed demo data |
+| Command                               | What it does                                              |
+| ------------------------------------- | --------------------------------------------------------- |
+| `npm run dev`                         | API (watch) + web (Vite) side by side via `concurrently`  |
+| `npm run dev:api` / `npm run dev:web` | one at a time                                             |
+| `npm run build`                       | build all workspaces                                      |
+| `npm run test`                        | API unit tests (Vitest)                                   |
+| `npm run test:e2e`                    | API e2e via Vitest (Postgres required) — ✅ works now     |
+| `npm run lint`                        | oxlint for api + web workspaces — ✅ works now (0 errors) |
+| `npm run format`                      | Prettier write                                            |
+| `npx prisma migrate dev`              | _(in `apps/api`)_ create/apply migration                  |
+| `npx prisma db seed`                  | _(in `apps/api`)_ seed demo data                          |
 
 ---
 
@@ -269,15 +273,15 @@ Run everything from the **repo root**:
 
 Verified by running the toolchain, not by reading `plan.md`:
 
-| Check | Result |
-|---|---|
-| `npm run build --prefix apps/api` | ✅ passes |
-| `npm run build --prefix apps/web` | ✅ passes (⚠️ one 901 kB chunk — needs code-splitting) |
-| `npm run test --prefix apps/api` | ⚠️ **1 test** (scaffold only) — the module suites aren't written yet |
-| `npm run lint --prefix apps/api` | ✅ **0 errors** (was: 3 `no-floating-promises` — fixed) |
-| `npm run lint --prefix apps/web` | ✅ 0 errors, 2 warnings |
-| CI (`.github/workflows/ci.yml`) | ✅ api (install→prisma→lint→build→unit→migrate→e2e w/ Postgres 16 service) + web (install→lint→build) jobs |
-| CD (`.github/workflows/cd.yml`) | ✅ push to `master`: builds & pushes API image to GHCR, deploys web to Vercel |
+| Check                             | Result                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm run build --prefix apps/api` | ✅ passes                                                                                                  |
+| `npm run build --prefix apps/web` | ✅ passes (⚠️ one 901 kB chunk — needs code-splitting)                                                     |
+| `npm run test --prefix apps/api`  | ⚠️ **1 test** (scaffold only) — the module suites aren't written yet                                       |
+| `npm run lint --prefix apps/api`  | ✅ **0 errors** (was: 3 `no-floating-promises` — fixed)                                                    |
+| `npm run lint --prefix apps/web`  | ✅ 0 errors, 2 warnings                                                                                    |
+| CI (`.github/workflows/ci.yml`)   | ✅ api (install→prisma→lint→build→unit→migrate→e2e w/ Postgres 16 service) + web (install→lint→build) jobs |
+| CD (`.github/workflows/cd.yml`)   | ✅ push to `master`: builds & pushes API image to GHCR, deploys web to Vercel                              |
 
 **Honest scorecard against the original spec:** all 12 module backends and their screens exist and
 wire together; auth, RBAC, tenancy, money-in-cents and realtime are real. Testing, CI gating and six
@@ -316,17 +320,17 @@ Ordered by leverage:
 
 ## 📚 Docs
 
-| File | Purpose |
-|---|---|
-| [`AGENTS.md`](AGENTS.md) | **Read this first if you're an AI agent** — commands, conventions, module map, gotchas |
-| [`plan.md`](plan.md) | Phase-by-phase execution plan + current status |
-| [`skills.md`](skills.md) | Which specialist skill to invoke for which task |
-| [`restaurant-management-prompt.md`](restaurant-management-prompt.md) | Original scope / source of truth |
-| [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md) | Stack & defaults (money = cents, UTC, tenancy) |
-| [`docs/adr/0002-state-management.md`](docs/adr/0002-state-management.md) | Redux Toolkit over Zustand |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel (web) + GitHub Actions/CD + Docker deployment runbook |
-| [`apps/api/README.md`](apps/api/README.md) | API-specific setup & module notes |
-| [`apps/web/README.md`](apps/web/README.md) | Web-specific setup & screens |
+| File                                                                     | Purpose                                                                                |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [`AGENTS.md`](AGENTS.md)                                                 | **Read this first if you're an AI agent** — commands, conventions, module map, gotchas |
+| [`plan.md`](plan.md)                                                     | Phase-by-phase execution plan + current status                                         |
+| [`skills.md`](skills.md)                                                 | Which specialist skill to invoke for which task                                        |
+| [`restaurant-management-prompt.md`](restaurant-management-prompt.md)     | Original scope / source of truth                                                       |
+| [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md)                       | Stack & defaults (money = cents, UTC, tenancy)                                         |
+| [`docs/adr/0002-state-management.md`](docs/adr/0002-state-management.md) | Redux Toolkit over Zustand                                                             |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)                               | Vercel (web) + GitHub Actions/CD + Docker deployment runbook                           |
+| [`apps/api/README.md`](apps/api/README.md)                               | API-specific setup & module notes                                                      |
+| [`apps/web/README.md`](apps/web/README.md)                               | Web-specific setup & screens                                                           |
 
 ---
 

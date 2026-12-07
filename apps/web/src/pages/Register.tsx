@@ -55,8 +55,14 @@ export default function Register() {
 
       <div className="relative w-full max-w-md px-6 animate-slide-up">
         <div className="text-center mb-8">
-          <img src="/logo.svg" alt="logo" className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl" />
-          <h1 className="text-4xl font-extrabold tracking-tight gradient-text">Create your account</h1>
+          <img
+            src="/logo.svg"
+            alt="logo"
+            className="w-20 h-20 mx-auto mb-3 animate-float drop-shadow-xl"
+          />
+          <h1 className="text-4xl font-extrabold tracking-tight gradient-text">
+            Create your account
+          </h1>
           <p className="text-gray-500 dark:text-slate-400 mt-2">Join a restaurant workspace</p>
         </div>
 
@@ -69,7 +75,9 @@ export default function Register() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">First name</span>
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                First name
+              </span>
               <TextInput
                 icon="user"
                 className="input w-full mt-1"
@@ -81,7 +89,9 @@ export default function Register() {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Last name</span>
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Last name
+              </span>
               <TextInput
                 icon="user"
                 className="input w-full mt-1"
@@ -126,7 +136,9 @@ export default function Register() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Password</span>
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Password
+              </span>
               <TextInput
                 icon="lock"
                 togglePassword
@@ -141,7 +153,9 @@ export default function Register() {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">Confirm password</span>
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Confirm password
+              </span>
               <TextInput
                 icon="lock"
                 togglePassword

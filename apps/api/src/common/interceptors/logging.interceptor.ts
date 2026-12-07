@@ -1,4 +1,10 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NestInterceptor,
+  ExecutionContext,
+  CallHandler,
+  Logger,
+} from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -14,10 +20,14 @@ export class LoggingInterceptor implements NestInterceptor {
       tap({
         next: () => {
           const res = context.switchToHttp().getResponse();
-          this.logger.log(`${method} ${originalUrl} ${res.statusCode} +${Date.now() - started}ms ${ip}`);
+          this.logger.log(
+            `${method} ${originalUrl} ${res.statusCode} +${Date.now() - started}ms ${ip}`,
+          );
         },
         error: () => {
-          this.logger.error(`${method} ${originalUrl} FAILED +${Date.now() - started}ms ${ip}`);
+          this.logger.error(
+            `${method} ${originalUrl} FAILED +${Date.now() - started}ms ${ip}`,
+          );
         },
       }),
     );

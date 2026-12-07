@@ -23,7 +23,9 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js
 // helmet ships dual CJS/ESM type declarations. Depending on how the dependency
 // tree resolves them, the default import can be typed as the module namespace
 // instead of the callable factory, so narrow it explicitly.
-const helmetMiddleware = helmet as unknown as (options?: Record<string, unknown>) => RequestHandler;
+const helmetMiddleware = helmet as unknown as (
+  options?: Record<string, unknown>,
+) => RequestHandler;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -35,12 +37,28 @@ async function bootstrap() {
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(pinoHttp());
   app.use(helmetMiddleware());
-  app.use(rateLimit({ windowMs: 60_000, limit: 100, standardHeaders: 'draft-7', legacyHeaders: false }));
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 100,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+    }),
+  );
   app.setGlobalPrefix('api');
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new LoggingInterceptor());
-  app.enableCors({ origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:5173'], credentials: true });
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:5173'],
+    credentials: true,
+  });
 
   const config = new DocumentBuilder()
     .setTitle('Restaurant Management API')

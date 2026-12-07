@@ -35,27 +35,41 @@ export default function App() {
       <ToastProvider>
         <QueryClientProvider client={qc}>
           <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot" element={<Forgot />} />
-          <Route path="/" element={<Protected><Layout /></Protected>}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="profile" element={<Protected><Profile /></Protected>} />
-            <Route path="menu" element={<MenuPage />} />
-            <Route path="orders" element={<OrdersPage />} />
-            <Route path="kds" element={<KDSPage />} />
-            <Route path="tables" element={<TablesPage />} />
-            <Route path="reservations" element={<ReservationsPage />} />
-            <Route path="inventory" element={<InventoryPage />} />
-            <Route path="billing" element={<BillingPage />} />
-            <Route path="staff" element={<StaffPage />} />
-            <Route path="crm" element={<CrmPage />} />
-            <Route path="reports" element={<ReportsPage />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Route>
-        </Routes>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/forgot" element={<Forgot />} />
+              <Route
+                path="/"
+                element={
+                  <Protected>
+                    <Layout />
+                  </Protected>
+                }
+              >
+                <Route index element={<Navigate to="/dashboard" replace />} />
+                <Route path="dashboard" element={<Dashboard />} />
+                <Route
+                  path="profile"
+                  element={
+                    <Protected>
+                      <Profile />
+                    </Protected>
+                  }
+                />
+                <Route path="menu" element={<MenuPage />} />
+                <Route path="orders" element={<OrdersPage />} />
+                <Route path="kds" element={<KDSPage />} />
+                <Route path="tables" element={<TablesPage />} />
+                <Route path="reservations" element={<ReservationsPage />} />
+                <Route path="inventory" element={<InventoryPage />} />
+                <Route path="billing" element={<BillingPage />} />
+                <Route path="staff" element={<StaffPage />} />
+                <Route path="crm" element={<CrmPage />} />
+                <Route path="reports" element={<ReportsPage />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Route>
+            </Routes>
           </BrowserRouter>
         </QueryClientProvider>
       </ToastProvider>

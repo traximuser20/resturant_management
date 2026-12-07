@@ -1,7 +1,12 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
 
 type ToastKind = 'success' | 'error' | 'info';
-interface Toast { id: number; kind: ToastKind; title: string; desc?: string }
+interface Toast {
+  id: number;
+  kind: ToastKind;
+  title: string;
+  desc?: string;
+}
 
 const ToastCtx = createContext<{ push: (t: Omit<Toast, 'id'>) => void }>({ push: () => {} });
 
@@ -43,7 +48,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span className="text-lg leading-none">{ICONS[t.kind]}</span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t.title}</p>
-              {t.desc && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.desc}</p>}
+              {t.desc && (
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.desc}</p>
+              )}
             </div>
           </div>
         ))}

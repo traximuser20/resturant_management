@@ -1,4 +1,11 @@
-import { WebSocketGateway, WebSocketServer, OnGatewayConnection, SubscribeMessage, MessageBody, ConnectedSocket } from '@nestjs/websockets';
+import {
+  WebSocketGateway,
+  WebSocketServer,
+  OnGatewayConnection,
+  SubscribeMessage,
+  MessageBody,
+  ConnectedSocket,
+} from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({ cors: { origin: '*' }, namespace: '/orders' })
@@ -11,7 +18,10 @@ export class OrdersGateway implements OnGatewayConnection {
   }
 
   @SubscribeMessage('join')
-  handleJoin(@ConnectedSocket() client: Socket, @MessageBody() data: { restaurantId: string }) {
+  handleJoin(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { restaurantId: string },
+  ) {
     void client.join(`restaurant:${data.restaurantId}`);
     return { event: 'joined', data };
   }

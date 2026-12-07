@@ -6,7 +6,10 @@ export class NotificationsService {
   constructor(private prisma: PrismaService) {}
 
   list(restaurantId: string, userId?: string) {
-    return this.prisma.notification.findMany({ where: { restaurantId, ...(userId ? { userId } : {}) }, orderBy: { createdAt: 'desc' } });
+    return this.prisma.notification.findMany({
+      where: { restaurantId, ...(userId ? { userId } : {}) },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   create(restaurantId: string, data: any) {
@@ -14,8 +17,13 @@ export class NotificationsService {
   }
 
   async markRead(restaurantId: string, id: string) {
-    const n = await this.prisma.notification.findFirst({ where: { id, restaurantId } });
+    const n = await this.prisma.notification.findFirst({
+      where: { id, restaurantId },
+    });
     if (!n) return null;
-    return this.prisma.notification.update({ where: { id }, data: { isRead: true } });
+    return this.prisma.notification.update({
+      where: { id },
+      data: { isRead: true },
+    });
   }
 }

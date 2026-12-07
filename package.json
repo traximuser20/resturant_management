@@ -2,7 +2,10 @@
   "name": "restaurant-management",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "concurrently -n api,web \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm --workspace apps/api run start:dev",
@@ -20,5 +23,7 @@
     "@typescript-eslint/parser": "^7.0.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

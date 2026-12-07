@@ -16,8 +16,9 @@ frontend, real-time orders/KDS over WebSocket, PostgreSQL, Docker/CI/CD.
 ## Tech Stack
 
 Backend (`apps/api`):
+
 - NestJS (TypeScript) — **ES module package**: `"type": "module"`, `module`/`moduleResolution:
-  nodenext`, every relative import ends in `.js` (NestJS 12 is ESM-only)
+nodenext`, every relative import ends in `.js` (NestJS 12 is ESM-only)
 - REST + WebSocket (Socket.IO), Prisma ORM, PostgreSQL 16
 - JWT auth (access + refresh), RBAC guards, Swagger/OpenAPI
 - Redis (ioredis installed; **unused by app code** — no cache/queues yet), BullMQ (**not installed**)
@@ -25,6 +26,7 @@ Backend (`apps/api`):
 - Rate limiting via `express-rate-limit` middleware (100 req/min per IP)
 
 Frontend (`apps/web`):
+
 - React 19 + TypeScript, Vite, TailwindCSS (plain components — no shadcn/ui installed)
 - React Router, TanStack Query (server state), **Redux Toolkit in `src/store/`** (UI state:
   auth/theme/lang slices — this is the live state layer; the old `src/stores/` Zustand dir is
@@ -32,6 +34,7 @@ Frontend (`apps/web`):
 - Socket.IO client, dark/light theme, i18n (EN + ES, hand-rolled, default EN in code)
 
 Infra:
+
 - Docker + docker-compose (dev: postgres 16, redis, api, web, nginx; api container runs
   `prisma migrate deploy` then starts), multi-stage Dockerfiles (`Dockerfile.api`, `Dockerfile.web`)
 - GitHub Actions: `ci.yml` (api: install→prisma generate→lint→build→unit→migrate→e2e w/ Postgres service; web: install→lint→build), `cd.yml` (push to `master`: build+push API image to GHCR, deploy web to Vercel)
@@ -43,6 +46,7 @@ Infra:
   built by CD for container hosts.
 
 Quality (ACTUAL tooling — verified, differs from the original spec):
+
 - **oxlint** per app (`npm run lint --prefix apps/api|web`; **0 errors** — only warnings remain)
 - **Vitest** for API tests (`*.spec.ts` beside code, `test/` for e2e) — NOT Jest; supertest present
 - Prettier (`npm run format`), conventional commits (config exists; **no Husky hooks installed**)
