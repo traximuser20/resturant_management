@@ -15,8 +15,13 @@ import { AuditModule } from '../../common/audit/audit.module.js';
     BillingService,
     {
       provide: Stripe,
+      // `inject` was missing, so the factory ran with `config === undefined`
+      // and crashed every e2e boot. The placeholder key keeps the app bootable
+      // when Stripe is not configured (CI, local e2e); real calls fail loudly
+      // at request time instead.
+      inject: [ConfigService],
       useFactory: (config: ConfigService) =>
-        new Stripe(config.get<string>('STRIPE_SECRET_KEY') || ''),
+        new Stripe(config.get<string>('STRIPE_SECRET_KEY') || 'sk_test_placeholder'),
     },
   ],
 })

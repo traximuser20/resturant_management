@@ -24,8 +24,19 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      DATABASE_URL: postgresql://restaurant:restaurant@postgres:5432/restaurant_dev
+      # Steps run on the runner host, so the service is reached via localhost,
+      # not via the compose-style `postgres` hostname.
+      DATABASE_URL: postgresql://restaurant:restaurant@localhost:5432/restaurant_dev
       JWT_SECRET: ci-secret
       JWT_REFRESH_SECRET: ci-refresh-secret
       CORS_ORIGIN: http://localhost:5173

@@ -22,5 +22,6 @@ import { AuthModule } from '../auth/auth.module.js';
   ],
   controllers: [NotificationsController],
   providers: [NotificationsService, NotificationsProcessor, NotificationsEmailService],
+  exports: [NotificationsService],
 })
 export class NotificationsModule {}
