@@ -81,6 +81,14 @@ npm run dev
 
 Seeded by `apps/api/prisma/seed.ts` — restaurant slug **`demo`**:
 
+| Field            | Value                       |
+| ---------------- | --------------------------- |
+| 🏪 Restaurant ID | `cmx7o2jv40000iod3fcrage0b` |
+
+The login form asks for **all three**: Restaurant ID + email + password (nothing is
+prefilled). The Restaurant ID above is pinned by the seed — local, Docker and the
+production Neon database all use the same one, so it never drifts between environments.
+
 | Role       | Email              | Password   |
 | ---------- | ------------------ | ---------- |
 | 👑 Admin   | `admin@demo.com`   | `admin123` |

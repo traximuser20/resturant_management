@@ -1,5 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { useQuery } from '@tanstack/react-query';
+import api from '../lib/api';
 import { toggle as toggleTheme } from '../store/themeSlice';
 import { logout as logoutAction } from '../store/authSlice';
 import { t } from '../lib/i18n';
@@ -19,6 +21,29 @@ const TITLES: Record<string, string> = {
   crm: 'crm',
   reports: 'reports',
   profile: 'profile',
+};
+
+interface AppNotification {
+  id: string;
+  restaurantId?: string;
+  userId?: string | null;
+  type: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+const NOTIFICATION_ROUTES: Record<string, string> = {
+  'order-status': '/kds',
+  'reservation-confirmed': '/reservations',
+  'low-stock': '/inventory',
+};
+
+const NOTIFICATION_ICONS: Record<string, string> = {
+  'order-status': '👨‍🍳',
+  'reservation-confirmed': '📅',
+  'low-stock': '📦',
 };
 
 export default function TopBar() {
@@ -49,6 +74,26 @@ export default function TopBar() {
     navigate(path);
     setMenuOpen(false);
     setBellOpen(false);
+  };
+
+  const { data: notifications = [], isLoading: notificationsLoading } = useQuery<AppNotification[]>(
+    {
+      queryKey: ['notifications', user?.id],
+      queryFn: async () => (await api.get<AppNotification[]>('/notifications')).data,
+      enabled: !!user?.id,
+    },
+  );
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  // Click → mark read, then route the user to the relevant screen for the event.
+  const openNotification = async (n: AppNotification) => {
+    setBellOpen(false);
+    try {
+      await api.patch(`/notifications/${n.id}/read`, {});
+    } catch {
+      // best-effort read-sync; navigation proceeds regardless
+    }
+    navigate(NOTIFICATION_ROUTES[n.type] || '/dashboard');
   };
 
   const searchResults = query.trim()
@@ -108,31 +153,55 @@ export default function TopBar() {
             className="relative w-10 h-10 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-slate-200/70 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-700 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex items-center justify-center text-lg"
           >
             🔔
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold animate-pulse-soft">
-              3
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold animate-pulse-soft">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
           {bellOpen && (
-            <div className="absolute right-0 mt-2 w-72 card-elevated p-3 space-y-2 animate-fade-in">
+            <div className="absolute right-0 mt-2 w-80 card-elevated p-3 animate-fade-in">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">
                 Notifications
               </p>
-              {[
-                { icon: '👨‍🍳', text: '3 tickets in KDS queue', time: 'now' },
-                { icon: '📦', text: 'Low stock: check inventory', time: '12m' },
-                { icon: '📅', text: 'New reservation received', time: '1h' },
-              ].map((n, i) => (
-                <div
-                  key={i}
-                  className="flex gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition"
-                >
-                  <span className="text-lg">{n.icon}</span>
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-700 dark:text-slate-200">{n.text}</p>
-                    <p className="text-[11px] text-slate-400">{n.time} ago</p>
-                  </div>
+              {notificationsLoading ? (
+                <p className="text-sm text-slate-400 p-2">Loading…</p>
+              ) : notifications.length === 0 ? (
+                <p className="text-sm text-slate-400 p-2">No notifications yet.</p>
+              ) : (
+                <div className="space-y-1 max-h-80 overflow-y-auto">
+                  {notifications.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => void openNotification(n)}
+                      className="w-full text-left flex gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition"
+                    >
+                      <span className="text-lg">{NOTIFICATION_ICONS[n.type] || '🔔'}</span>
+                      <div className="min-w-0">
+                        <p
+                          className={
+                            'text-sm ' +
+                            (!n.isRead
+                              ? 'text-slate-700 dark:text-slate-200 font-semibold'
+                              : 'text-slate-500 dark:text-slate-400')
+                          }
+                        >
+                          {n.title}
+                        </p>
+                        {n.body && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {n.body}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-slate-400">
+                          {new Date(n.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
