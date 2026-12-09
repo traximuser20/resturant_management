@@ -70,6 +70,48 @@ async function main() {
     });
   }
 
+  // Demo notifications so the bell / notification click-through has content.
+  const admin = await prisma.user.findUnique({
+    where: {
+      restaurantId_email: { restaurantId: rid, email: 'admin@demo.com' },
+    },
+  });
+  if (admin) {
+    await prisma.notification.deleteMany({ where: { restaurantId: rid } });
+    const now = Date.now();
+    await prisma.notification.createMany({
+      data: [
+        {
+          restaurantId: rid,
+          userId: admin.id,
+          type: 'order-status',
+          title: 'Order #1042 kitchen update',
+          body: 'Kitchen ticket #1042 started prep.',
+          isRead: false,
+          createdAt: new Date(now - 5 * 60 * 1000),
+        },
+        {
+          restaurantId: rid,
+          userId: admin.id,
+          type: 'low-stock',
+          title: 'Low stock: Tomatoes',
+          body: 'Low stock: Tomatoes. Please reorder soon.',
+          isRead: false,
+          createdAt: new Date(now - 42 * 60 * 1000),
+        },
+        {
+          restaurantId: rid,
+          userId: admin.id,
+          type: 'reservation-confirmed',
+          title: 'Reservation confirmed — Maria',
+          body: 'Your reservation for Maria is confirmed.',
+          isRead: true,
+          createdAt: new Date(now - 3 * 60 * 60 * 1000),
+        },
+      ],
+    });
+  }
+
   // categories
   const cats = [
     { id: 'cat-starters', name: 'Starters', sortOrder: 1 },
