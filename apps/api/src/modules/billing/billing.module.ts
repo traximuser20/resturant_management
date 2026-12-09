@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Stripe } from 'stripe';
+// Default import (not `import { Stripe }`): stripe's CJS typings `export =` a
+// constructor whose `Stripe` member is type-only, so a named import fails with
+// TS2693 under the CommonJS resolution Vercel's function type-check uses.
+import Stripe from 'stripe';
 import { BillingService } from './billing.service.js';
 import { BillingController } from './billing.controller.js';
 import { BillingWebhookController } from './billing-webhook.controller.js';

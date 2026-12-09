@@ -1,7 +1,9 @@
 import { Controller, Post, Req, Headers, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { BillingService } from './billing.service.js';
-import { Stripe } from 'stripe';
+// Default import: named `{ Stripe }` is type-only under stripe's CJS typings
+// (see billing.module.ts), which breaks decorated-signature metadata checks.
+import Stripe from 'stripe';
 
 /**
  * Stripe webhook receiver. Intentionally has **no** JwtAuthGuard: Stripe calls
