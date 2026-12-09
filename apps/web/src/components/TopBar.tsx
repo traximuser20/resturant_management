@@ -175,7 +175,7 @@ export default function TopBar() {
                       key={n.id}
                       type="button"
                       onClick={() => void openNotification(n)}
-                      className="w-full text-left flex gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition"
+                      className="w-full text-left flex gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition cursor-pointer"
                     >
                       <span className="text-lg">{NOTIFICATION_ICONS[n.type] || '🔔'}</span>
                       <div className="min-w-0">
