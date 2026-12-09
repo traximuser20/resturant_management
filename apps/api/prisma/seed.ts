@@ -3,11 +3,34 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-async function main() {
-  const restaurant = await prisma.restaurant.upsert({
+// Fixed id for the demo restaurant, shared by local dev, Docker and production
+// (Neon) so `DEMO_RESTAURANT_ID` means the same restaurant everywhere. Every
+// FK to "Restaurant" is ON UPDATE CASCADE, so retargeting an existing row
+// moves its menu, orders, tables, … along with it.
+const DEMO_RESTAURANT_ID =
+  process.env.DEMO_RESTAURANT_ID || 'cmx7o2jv40000iod3fcrage0b';
+
+async function ensureDemoRestaurant(): Promise<string> {
+  const byId = await prisma.restaurant.findUnique({
+    where: { id: DEMO_RESTAURANT_ID },
+  });
+  if (byId) return byId.id;
+
+  const bySlug = await prisma.restaurant.findUnique({
     where: { slug: 'demo' },
-    update: {},
-    create: {
+  });
+  if (bySlug) {
+    // A seed from before the fixed id existed: rename it in place.
+    await prisma.restaurant.update({
+      where: { id: bySlug.id },
+      data: { id: DEMO_RESTAURANT_ID },
+    });
+    return DEMO_RESTAURANT_ID;
+  }
+
+  const created = await prisma.restaurant.create({
+    data: {
+      id: DEMO_RESTAURANT_ID,
       name: 'Demo Restaurant',
       slug: 'demo',
       currency: 'USD',
@@ -16,7 +39,11 @@ async function main() {
       phone: '+1 555 0100',
     },
   });
-  const rid = restaurant.id;
+  return created.id;
+}
+
+async function main() {
+  const rid = await ensureDemoRestaurant();
 
   // Demo users are upserted so a re-seed restores the documented seed password
   // (admin123) instead of silently keeping a password changed at runtime.
