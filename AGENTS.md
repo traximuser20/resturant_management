@@ -52,7 +52,8 @@ Quality (ACTUAL tooling — verified, differs from the original spec):
 - **oxlint** per app (`npm run lint --prefix apps/api|web`; **0 errors** — only warnings remain)
 - **Vitest** for API tests (`*.spec.ts` beside code, `test/` for e2e) — NOT Jest; supertest present
 - Prettier (`npm run format`), conventional commits (config exists; **no Husky hooks installed**)
-- **No Playwright / no E2E suite yet**; `npm run test:e2e` now points at the API e2e (works)
+- **Playwright smoke suite** for the SPA (`apps/web/e2e/`, `npm run test:e2e:web`) — runs the Vite
+  dev server itself; CI runs it in a dedicated `web-e2e` job. `npm run test:e2e` still runs the API e2e
 
 ## Core Modules (implement all)
 
@@ -89,7 +90,7 @@ Quality (ACTUAL tooling — verified, differs from the original spec):
 - Errors: NestJS standard HTTP exceptions; never leak stack traces.
 - Logging: pino with request id; no `console.log` in production code.
 - Commits: conventional commits (`feat:`, `fix:`, `chore:`, ...).
-- Tests: Vitest unit + e2e (`apps/api`); Playwright E2E planned but **not installed**.
+- Tests: Vitest unit + e2e (`apps/api`); Playwright smoke E2E for the SPA (`apps/web/e2e/`).
 - Every new endpoint needs Swagger decorators and at least one test.
 
 ## Commands (run from repo root)
@@ -110,10 +111,11 @@ npm run build
 npm run test --prefix apps/api          # vitest unit tests
 npm run test:e2e --prefix apps/api      # vitest e2e (test/)
 npm run test:e2e                        # ✅ now works (delegates to apps/api)
+npm run test:e2e:web                    # playwright smoke suite (spawns vite dev server)
 
 # lint (ACTUAL)
-npm run lint --prefix apps/api          # oxlint (0 errors — 3 warnings only)
-npm run lint --prefix apps/web          # oxlint (0 errors, 2 warnings)
+npm run lint --prefix apps/api          # oxlint (0 errors — warnings only)
+npm run lint --prefix apps/web          # oxlint (0 errors — warnings only)
 npm run lint                            # ✅ now works (workspaces: api + web)
 npm run format                          # prettier
 
@@ -121,27 +123,29 @@ npm run format                          # prettier
 cd apps/api && npx prisma migrate dev && npx prisma db seed
 
 # docker
-docker compose up -d                     # dev only; docker-compose.prod.yml does not exist
+docker compose up -d                     # dev stack (postgres, redis, api, web, nginx)
+docker compose -f docker-compose.prod.yml up -d --build   # prod (needs .env secrets; no published DB ports)
 ```
 
-## Current Status (verified 2026-12-07 — trust this over `plan.md`'s `[x]` marks)
+## Current Status (verified 2026-12-09 — trust this over `plan.md`'s `[x]` marks)
 
 - ✅ All 12 modules exist end-to-end (Prisma model → service → controller → DTO → screen), builds pass.
 - ✅ Auth (JWT + refresh rotation + `RolesGuard` RBAC), `restaurantId` tenancy, money-in-cents, realtime orders via Socket.IO.
-- ✅ Lint green on both apps (oxlint): 0 errors; warnings only (api ~13, web ~3) — `no-floating-promises` fixed (`void` / `void bootstrap()`).
-- ✅ Tests: 76 API unit tests green; e2e app test green locally with Postgres; root `lint` and `test:e2e` scripts work via workspaces.
+- ✅ Lint green on both apps (oxlint): 0 errors; warnings only (api ~13, web ~5) — `no-floating-promises` fixed (`void` / `void bootstrap()`).
+- ✅ Tests: 76 API unit tests + 4 Playwright smoke tests green; API e2e green locally with Postgres; root `lint`, `test:e2e` and `test:e2e:web` scripts work via workspaces.
 - ✅ Recent feature slices: Stripe payments/refunds, BullMQ email delivery, order notes, presigned S3 menu images,
   table merge/split + QR ordering + floor plan, reports CSV/PDF exports with bounded aggregates, staff metrics,
-  reservations availability/waitlist, Prometheus metrics + audit trail.
-- ✅ CI (`.github/workflows/ci.yml`): api job (install → prisma generate → lint → build → unit → migrate → e2e w/ Postgres 16 service), web job (install → lint → build).
+  reservations availability/waitlist, Prometheus metrics + audit trail, Playwright smoke suite,
+  route-level code splitting, `docker-compose.prod.yml`.
+- ✅ CI (`.github/workflows/ci.yml`): api job (install → prisma generate → lint → build → unit → migrate → e2e w/ Postgres 16 service), web job (install → lint → build), web-e2e job (playwright chromium).
 - ✅ CD (`.github/workflows/cd.yml`): on push to `master` — builds & pushes `Dockerfile.api` to GHCR, deploys web to Vercel (Vercel CLI: pull → build --prod → deploy --prebuilt --prod).
 - ✅ **API is live on Vercel Functions** at `https://resturant-management-api.vercel.app/api` (project
   `resturant-management-api`, root `apps/api`, framework pinned to NestJS), backed by Neon Postgres
   from the Vercel Marketplace. Web `VITE_API_URL` points at it. See ADR-0004 for the ESM migration.
 - ❌ Not built: PDF receipts (a sales-summary PDF exists, not per-order receipts), SMS delivery,
-  audit-log writes beyond the recorded login/password-change/refund/role-change/user-delete actions,
-  Playwright E2E, route-level code splitting, `docker-compose.prod.yml`.
-- ⚠️ Web bundle: ~940 kB single chunk (needs route-level code splitting).
+  audit-log writes beyond the recorded login/password-change/refund/role-change/user-delete actions.
+- ⚠️ Web bundle: initial route now ~335 kB (route-level splitting via `React.lazy`), but the shared
+  Recharts chunk is still ~393 kB and the sidebar lists most routes eagerly — worth further splitting.
 - ⚠️ Several list endpoints are still unpaginated (only orders, audit logs and report exports are bounded).
 - ⚠️ Socket.IO on serverless has no sticky sessions; orders/KDS have no polling fallback, so the
   container image remains the better home for realtime-heavy use.
